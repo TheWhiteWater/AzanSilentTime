@@ -11,6 +11,10 @@
 - Scheduling horizon: eight transitions with delivery-time replenishment.
 - DND: one package-owned alarms-only Zen rule through ModeKit.
 
+## Release decisions
+
+- Monetization: the current recommendation is a free/no-ad/no-subscription launch with an optional one-time Google Play Supporter purchase only after stability and usage evidence. Paid-up-front or ad-supported publication requires an explicit owner decision before listing configuration; see [`MONETIZATION_STRATEGY.md`](../product/MONETIZATION_STRATEGY.md).
+
 ## Explicitly deferred, not blocking debug MVP
 
 - Remote Maven registry and credentials; Maven Local is accepted for development only.

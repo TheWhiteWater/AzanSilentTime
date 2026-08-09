@@ -42,6 +42,7 @@
 ## Product
 
 - [`MVP_SCOPE.md`](product/MVP_SCOPE.md)
+- [`MONETIZATION_STRATEGY.md`](product/MONETIZATION_STRATEGY.md) — proposed free/no-ads launch and optional one-time Supporter path.
 - [`LEGACY_BEHAVIOR_AUDIT.md`](legacy/LEGACY_BEHAVIOR_AUDIT.md)
 - [`WORK_BREAKDOWN.md`](planning/WORK_BREAKDOWN.md)
 - [`OPEN_QUESTIONS.md`](planning/OPEN_QUESTIONS.md)
