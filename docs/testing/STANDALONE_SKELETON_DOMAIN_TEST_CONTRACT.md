@@ -8,9 +8,9 @@
 ## Frozen files
 
 - `tests/architecture/standalone-boundary.test.mjs`
-- `prayer-domain/src/test/kotlin/nz/co/redice/azansilenttime/prayer/PrayerDomain.test.kt`
-- `prayer-domain/src/test/kotlin/nz/co/redice/azansilenttime/prayer/AdhanPrayerTimeCalculator.test.kt`
-- `prayer-domain/src/test/kotlin/nz/co/redice/azansilenttime/prayer/AzanRuleProjector.test.kt`
+- `tests/prayer-domain/nz/co/redice/azansilenttime/prayer/PrayerDomainTest.kt`
+- `tests/prayer-domain/nz/co/redice/azansilenttime/prayer/AdhanPrayerTimeCalculatorTest.kt`
+- `tests/prayer-domain/nz/co/redice/azansilenttime/prayer/AzanRuleProjectorTest.kt`
 
 ## Standalone boundary
 
