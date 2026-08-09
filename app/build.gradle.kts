@@ -48,6 +48,7 @@ android {
                 it.exclude("**/AzanSetupWorkflowTest.class")
                 it.exclude("**/AzanPublicationUiTest.class")
                 it.exclude("**/AzanPublicationAuditRegressionTest.class")
+                it.exclude("**/AzanOfflineCitySearchTest.class")
             }
         }
     }
@@ -65,6 +66,7 @@ android {
             java.srcDir(rootProject.layout.projectDirectory.dir("src/app/main/kotlin"))
             manifest.srcFile(rootProject.layout.projectDirectory.file("src/app/main/AndroidManifest.xml"))
             res.srcDir(rootProject.layout.projectDirectory.dir("src/app/main/res"))
+            assets.srcDir(rootProject.layout.projectDirectory.dir("src/app/main/assets"))
         }
         named("test") {
             java.srcDir(rootProject.layout.projectDirectory.dir("tests/app"))

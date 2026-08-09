@@ -45,8 +45,11 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import nz.co.redice.azansilenttime.configuration.AzanConfiguration
 import nz.co.redice.azansilenttime.configuration.AzanConfigurationDraft
 import nz.co.redice.azansilenttime.configuration.AzanConfigurationRepository
@@ -65,6 +68,9 @@ import nz.co.redice.azansilenttime.ui.AzanSilentTimeTheme
 import nz.co.redice.azansilenttime.ui.AzanTodayScreen
 import nz.co.redice.azansilenttime.ui.AzanTodayUiState
 import nz.co.redice.azansilenttime.ui.shouldReloadConfigurationOnResume
+import nz.co.redice.azansilenttime.ui.location.CityPlace
+import nz.co.redice.azansilenttime.ui.location.OfflineCityIndex
+import nz.co.redice.azansilenttime.ui.withCity
 import nz.co.redice.azansilenttime.ui.withCurrentLocation
 
 @AndroidEntryPoint
@@ -80,6 +86,10 @@ class MainActivity : ComponentActivity() {
     private var todayState by mutableStateOf<AzanTodayUiState?>(null)
     private var initialLoadComplete by mutableStateOf(false)
     private var locationCancellation: CancellationSignal? = null
+    private var citySearchJob: Job? = null
+    private var cityPreloadJob: Job? = null
+    private var cityIndex: OfflineCityIndex? = null
+    private val cityIndexLock = Any()
 
     private val locationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
@@ -120,6 +130,9 @@ class MainActivity : ComponentActivity() {
                             onZoneChange = ::setManualZone,
                             onUseCurrentLocation = ::requestCurrentLocation,
                             onSave = { save(setupState) },
+                            onCityQueryChange = ::searchCity,
+                            onCitySelected = ::selectCity,
+                            advancedInitiallyExpanded = false,
                         )
                     } else {
                         var destinationName by rememberSaveable { mutableStateOf(AzanDestination.TODAY.name) }
@@ -129,7 +142,10 @@ class MainActivity : ComponentActivity() {
                             bottomBar = {
                                 AzanBottomBar(
                                     selected = destination,
-                                    onDestination = { destinationName = it.name },
+                                    onDestination = {
+                                        destinationName = it.name
+                                        if (it == AzanDestination.LOCATION) preloadCityIndex()
+                                    },
                                 )
                             },
                         ) { contentPadding ->
@@ -150,6 +166,9 @@ class MainActivity : ComponentActivity() {
                                             onZoneChange = ::setManualZone,
                                             onUseCurrentLocation = ::requestCurrentLocation,
                                             onSave = { save(setupState) },
+                                            onCityQueryChange = ::searchCity,
+                                            onCitySelected = ::selectCity,
+                                            advancedInitiallyExpanded = false,
                                         )
                                         AzanDestination.SETTINGS -> AzanSettingsScreen(
                                             state = setupState,
@@ -183,6 +202,10 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         locationCancellation?.cancel()
         locationCancellation = null
+        citySearchJob?.cancel()
+        citySearchJob = null
+        cityPreloadJob?.cancel()
+        cityPreloadJob = null
         super.onDestroy()
     }
 
@@ -192,6 +215,7 @@ class MainActivity : ComponentActivity() {
             if (configuration == null) {
                 todayState = null
                 initialLoadComplete = true
+                preloadCityIndex()
                 return@launch
             }
             setupState = configuration.toSetupState()
@@ -276,6 +300,69 @@ class MainActivity : ComponentActivity() {
             locationLabel = null,
             message = null,
         )
+    }
+
+    private fun preloadCityIndex() {
+        if (cityIndex != null || cityPreloadJob?.isActive == true) return
+        cityPreloadJob = lifecycleScope.launch {
+            runCatching { withContext(Dispatchers.IO) { loadCityIndex() } }
+            cityPreloadJob = null
+        }
+    }
+
+    private fun searchCity(query: String) {
+        citySearchJob?.cancel()
+        val shouldSearch = query.trim().length >= MIN_CITY_QUERY_LENGTH
+        setupState = setupState.copy(
+            cityQuery = query,
+            citySuggestions = emptyList(),
+            citySearchInProgress = shouldSearch,
+            locationLabel = null,
+            message = null,
+        )
+        if (!shouldSearch) return
+
+        citySearchJob = lifecycleScope.launch {
+            delay(CITY_SEARCH_DEBOUNCE_MILLIS)
+            val result = runCatching {
+                withContext(Dispatchers.IO) {
+                    loadCityIndex().search(query)
+                }
+            }
+            if (setupState.cityQuery != query) return@launch
+            setupState = result.fold(
+                onSuccess = { suggestions ->
+                    setupState.copy(
+                        citySuggestions = suggestions,
+                        citySearchInProgress = false,
+                        message = if (suggestions.isEmpty()) {
+                            "No matching city found. Try another spelling or use Advanced."
+                        } else {
+                            null
+                        },
+                    )
+                },
+                onFailure = {
+                    setupState.copy(
+                        citySuggestions = emptyList(),
+                        citySearchInProgress = false,
+                        message = "City search is unavailable. Use current location or Advanced.",
+                    )
+                },
+            )
+        }
+    }
+
+    private fun selectCity(city: CityPlace) {
+        citySearchJob?.cancel()
+        citySearchJob = null
+        setupState = setupState.withCity(city)
+    }
+
+    private fun loadCityIndex(): OfflineCityIndex = synchronized(cityIndexLock) {
+        cityIndex ?: assets.open(OfflineCityIndex.ASSET_NAME).bufferedReader().use { reader ->
+            OfflineCityIndex.fromLines(reader.lineSequence())
+        }.also { cityIndex = it }
     }
 
     private fun requestCurrentLocation() {
@@ -434,6 +521,7 @@ class MainActivity : ComponentActivity() {
         zoneId = zoneId.id,
         locationMode = locationMode,
         locationLabel = locationLabel,
+        cityQuery = locationLabel.orEmpty(),
         method = method,
         madhab = madhab,
         enabledPrayers = enabledPrayers,
@@ -442,5 +530,7 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         const val CURRENT_LOCATION_TIMEOUT_MILLIS = 20_000L
+        const val CITY_SEARCH_DEBOUNCE_MILLIS = 150L
+        const val MIN_CITY_QUERY_LENGTH = 2
     }
 }

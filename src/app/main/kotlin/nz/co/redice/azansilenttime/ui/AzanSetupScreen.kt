@@ -33,6 +33,7 @@ import nz.co.redice.azansilenttime.prayer.Coordinates
 import nz.co.redice.azansilenttime.prayer.Prayer
 import nz.co.redice.azansilenttime.prayer.PrayerCalculationMethod
 import nz.co.redice.azansilenttime.prayer.PrayerMadhab
+import nz.co.redice.azansilenttime.ui.location.CityPlace
 
 sealed interface AzanSetupValidation {
     data class Valid(val coordinates: Coordinates, val zoneId: ZoneId) : AzanSetupValidation
@@ -57,6 +58,9 @@ data class AzanSetupUiState(
     val zoneId: String = ZoneId.systemDefault().id,
     val locationMode: LocationMode = LocationMode.MANUAL,
     val locationLabel: String? = null,
+    val cityQuery: String = "",
+    val citySuggestions: List<CityPlace> = emptyList(),
+    val citySearchInProgress: Boolean = false,
     val method: PrayerCalculationMethod = PrayerCalculationMethod.MUSLIM_WORLD_LEAGUE,
     val madhab: PrayerMadhab = PrayerMadhab.SHAFI,
     val enabledPrayers: Set<Prayer> = Prayer.entries.toSet(),
@@ -79,8 +83,23 @@ fun AzanSetupUiState.withCurrentLocation(
     zoneId = zoneId.id,
     locationMode = LocationMode.CURRENT_DEVICE,
     locationLabel = "Current device",
+    cityQuery = "Current device",
+    citySuggestions = emptyList(),
+    citySearchInProgress = false,
     locating = false,
     message = "Current location found. Review it, then save.",
+)
+
+fun AzanSetupUiState.withCity(city: CityPlace): AzanSetupUiState = copy(
+    latitude = city.coordinates.latitude.toString(),
+    longitude = city.coordinates.longitude.toString(),
+    zoneId = city.zoneId.id,
+    locationMode = LocationMode.MANUAL,
+    locationLabel = city.displayLabel,
+    cityQuery = city.displayLabel,
+    citySuggestions = emptyList(),
+    citySearchInProgress = false,
+    message = null,
 )
 
 fun shouldReloadConfigurationOnResume(configured: Boolean, locating: Boolean): Boolean =

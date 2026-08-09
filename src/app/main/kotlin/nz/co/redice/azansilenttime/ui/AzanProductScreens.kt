@@ -1,6 +1,6 @@
 package nz.co.redice.azansilenttime.ui
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,14 +34,18 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -57,6 +61,7 @@ import nz.co.redice.azansilenttime.prayer.Prayer
 import nz.co.redice.azansilenttime.prayer.PrayerCalculationMethod
 import nz.co.redice.azansilenttime.prayer.PrayerDay
 import nz.co.redice.azansilenttime.prayer.PrayerMadhab
+import nz.co.redice.azansilenttime.ui.location.CityPlace
 
 enum class AzanDestination(
     val label: String,
@@ -204,7 +209,15 @@ fun AzanLocationScreen(
     onZoneChange: (String) -> Unit,
     onUseCurrentLocation: () -> Unit,
     onSave: () -> Unit,
+    onCityQueryChange: (String) -> Unit = {},
+    onCitySelected: (CityPlace) -> Unit = {},
+    advancedInitiallyExpanded: Boolean = true,
 ) {
+    var advancedExpanded by rememberSaveable { mutableStateOf(advancedInitiallyExpanded) }
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val locationReady = state.validation is AzanSetupValidation.Valid &&
+        (state.locationLabel != null || advancedExpanded)
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -227,7 +240,37 @@ fun AzanLocationScreen(
             )
         }
 
-        Button(
+        OutlinedTextField(
+            value = state.cityQuery,
+            onValueChange = onCityQueryChange,
+            label = { Text("City or town") },
+            supportingText = { Text("Search works offline") },
+            modifier = Modifier.fillMaxWidth().testTag("location-city-query"),
+            singleLine = true,
+        )
+        if (state.citySearchInProgress) {
+            Text("Searching offline…", style = MaterialTheme.typography.bodySmall)
+        }
+        state.citySuggestions.forEach { city ->
+            OutlinedCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        onCitySelected(city)
+                        focusManager.clearFocus()
+                        keyboardController?.hide()
+                    }
+                    .testTag("city-suggestion"),
+            ) {
+                Text(
+                    city.displayLabel,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                )
+            }
+        }
+
+        OutlinedButton(
             onClick = onUseCurrentLocation,
             enabled = !state.locating && !state.saving,
             modifier = Modifier.fillMaxWidth().height(52.dp).testTag("location-current"),
@@ -235,38 +278,46 @@ fun AzanLocationScreen(
             Text(if (state.locating) "Finding location…" else "Use current location")
         }
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        TextButton(
+            onClick = { advancedExpanded = !advancedExpanded },
+            modifier = Modifier.fillMaxWidth().testTag("location-advanced"),
         ) {
-            HorizontalDivider(modifier = Modifier.weight(1f))
-            Text("or enter manually", style = MaterialTheme.typography.labelMedium)
-            HorizontalDivider(modifier = Modifier.weight(1f))
+            Text(if (advancedExpanded) "Hide advanced" else "Advanced")
         }
 
-        OutlinedTextField(
-            value = state.latitude,
-            onValueChange = onLatitudeChange,
-            label = { Text("Latitude") },
-            modifier = Modifier.fillMaxWidth().testTag("location-latitude"),
-            singleLine = true,
-        )
-        OutlinedTextField(
-            value = state.longitude,
-            onValueChange = onLongitudeChange,
-            label = { Text("Longitude") },
-            modifier = Modifier.fillMaxWidth().testTag("location-longitude"),
-            singleLine = true,
-        )
-        OutlinedTextField(
-            value = state.zoneId,
-            onValueChange = onZoneChange,
-            label = { Text("Timezone") },
-            supportingText = { Text("IANA name, for example Pacific/Auckland") },
-            modifier = Modifier.fillMaxWidth().testTag("location-timezone"),
-            singleLine = true,
-        )
+        if (advancedExpanded) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                HorizontalDivider(modifier = Modifier.weight(1f))
+                Text("Coordinates", style = MaterialTheme.typography.labelMedium)
+                HorizontalDivider(modifier = Modifier.weight(1f))
+            }
+            OutlinedTextField(
+                value = state.latitude,
+                onValueChange = onLatitudeChange,
+                label = { Text("Latitude") },
+                modifier = Modifier.fillMaxWidth().testTag("location-latitude"),
+                singleLine = true,
+            )
+            OutlinedTextField(
+                value = state.longitude,
+                onValueChange = onLongitudeChange,
+                label = { Text("Longitude") },
+                modifier = Modifier.fillMaxWidth().testTag("location-longitude"),
+                singleLine = true,
+            )
+            OutlinedTextField(
+                value = state.zoneId,
+                onValueChange = onZoneChange,
+                label = { Text("Timezone") },
+                supportingText = { Text("IANA name, for example Pacific/Auckland") },
+                modifier = Modifier.fillMaxWidth().testTag("location-timezone"),
+                singleLine = true,
+            )
+        }
 
         state.message?.let {
             Text(
@@ -278,7 +329,7 @@ fun AzanLocationScreen(
                 },
             )
         }
-        if (state.validation is AzanSetupValidation.Invalid && state.message == null) {
+        if (advancedExpanded && state.validation is AzanSetupValidation.Invalid && state.message == null) {
             Text(
                 "Enter valid latitude, longitude, and IANA timezone",
                 color = MaterialTheme.colorScheme.error,
@@ -287,7 +338,7 @@ fun AzanLocationScreen(
 
         Button(
             onClick = onSave,
-            enabled = state.validation is AzanSetupValidation.Valid && !state.saving && !state.locating,
+            enabled = locationReady && !state.saving && !state.locating,
             modifier = Modifier.fillMaxWidth().height(52.dp).testTag("location-save"),
         ) {
             Text(
@@ -391,6 +442,12 @@ fun AzanSettingsScreen(
             Text("Automation issue", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error)
             Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
         }
+
+        Text(
+            "Offline city data © GeoNames, CC BY 4.0",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
 
         if (shouldShowTransitionDiagnostic(BuildConfig.DEBUG, onTestTransition != null)) {
             OutlinedButton(onClick = requireNotNull(onTestTransition), modifier = Modifier.fillMaxWidth()) {
