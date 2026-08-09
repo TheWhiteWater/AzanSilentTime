@@ -1,0 +1,16 @@
+Azan Silent Time physical start
+2026-08-09T20:14:02+12:00
+SM-A156E
+36
+    versionCode=1 minSdk=26 targetSdk=36
+    versionName=0.1.0
+pid:
+11881
+permissions:
+      android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED:
+          Action: "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"
+      android.permission.ACCESS_NOTIFICATION_POLICY
+      android.permission.RECEIVE_BOOT_COMPLETED
+      android.permission.SCHEDULE_EXACT_ALARM
+      android.permission.ACCESS_NOTIFICATION_POLICY: granted=true
+      android.permission.RECEIVE_BOOT_COMPLETED: granted=true
