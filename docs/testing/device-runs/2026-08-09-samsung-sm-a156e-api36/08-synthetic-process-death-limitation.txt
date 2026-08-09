@@ -1,0 +1,6 @@
+Synthetic process-death diagnostic
+Asr ENTER produced owned STATE_TRUE.
+kill -9 PID 15812; condition-provider binding immediately restarted PID 16278.
+Process-start reconciliation used actual wall clock (before synthetic future window) and correctly closed the synthetic session, returning owned state FALSE before injected EXIT.
+Conclusion: this accelerated virtual-time mechanism cannot prove active process-death retention; real-time or coherent clock injection is required. This is not counted as PASS.
+Screen remained Dozing.

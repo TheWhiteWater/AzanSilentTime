@@ -1,0 +1,9 @@
+Physical manual setup and accelerated transition proof
+2026-08-09T20:39:10+12:00
+Configuration: MANUAL -36.8485 174.7633 Pacific/Auckland MWL SHAFI all prayers 15m
+Before grants: 5 rules, 8 DESIRED registrations; 8 schedule effects BLOCKED exact-alarm-access-required; DND reconcile BLOCKED policy access.
+After grants: exact alarm appop allow; 8 exact RTC_WAKEUP alarms; effects APPLIED.
+Accelerated debug delivery uses real persisted ModeKit registration IDs with observedAt=effectiveAt; release receiver remains non-exported.
+ENTER Dhuhr: receipt APPLIED; desired generation 3 ACTIVE ALARMS_ONLY; owned Zen 03118d02678f42b6a8137c99870f8719 STATE_TRUE while screen Dozing.
+EXIT Dhuhr: receipt APPLIED; desired generation 4 INACTIVE; same owned Zen STATE_FALSE while screen Dozing; Dhuhr revision 2 advanced to 2026-08-11; active horizon 8.
+System date change attempt rejected by OS; auto_time restored to 1; timezone remained Pacific/Auckland.
