@@ -13,7 +13,7 @@
 
 ## Release decisions
 
-- Monetization: the current recommendation is a free/no-ad/no-subscription launch with an optional one-time Google Play Supporter purchase only after stability and usage evidence. Paid-up-front or ad-supported publication requires an explicit owner decision before listing configuration; see [`MONETIZATION_STRATEGY.md`](../product/MONETIZATION_STRATEGY.md).
+- Monetization: before public production, choose between the recommended no-ad freemium model (one automated prayer free, all five via a one-time Lifetime Pro purchase) and a paid-up-front listing. A full-free launch, ads, or subscription requires an explicit owner decision; see [`MONETIZATION_STRATEGY.md`](../product/MONETIZATION_STRATEGY.md).
 
 ## Explicitly deferred, not blocking debug MVP
 
