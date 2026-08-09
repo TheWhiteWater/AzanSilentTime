@@ -55,7 +55,7 @@ test("build pins all ModeKit libraries as Maven artifacts without source or file
 });
 
 test("production source is local Kotlin and contains no copied toolkit or legacy implementation", () => {
-  const productionRoots = ["app/src/main", "prayer-domain/src/main"];
+  const productionRoots = ["src/app/main", "src/prayer-domain/main"];
   const entries = productionRoots.flatMap(walk);
   assert(entries.length > 0);
   assert.equal(entries.some(({ stat }) => stat.isSymbolicLink()), false);

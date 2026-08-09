@@ -20,7 +20,7 @@ The rebuilt working tree must:
 - use SDK 36, min SDK 26, JDK 17, Kotlin/Compose/Hilt-capable Android setup;
 - declare application ID `nz.co.redice.azansilenttime`;
 - consume exact `dev.modekit:*:0.1.0-alpha01` Maven coordinates;
-- use standard in-repository source roots;
+- keep all production source under this repository’s project-root `src/app` and `src/prayer-domain` partitions so Station and both Gradle modules share one auditable source tree;
 - contain no relative `includeBuild`, ModeKit project dependency, external `srcDir`, flat/file dependency, symlinked production source, or copied `dev.modekit.runtime/schedule/dnd` package;
 - contain no production Java/RxJava/Retrofit/foreground-service legacy implementation;
 - retain legacy implementation only in Git history/tag `legacy-2020-final`.
