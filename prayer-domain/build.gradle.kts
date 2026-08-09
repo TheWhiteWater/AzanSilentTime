@@ -14,6 +14,9 @@ kotlin {
         jvmTarget.set(JvmTarget.JVM_17)
         allWarningsAsErrors.set(true)
     }
+    sourceSets.named("main") {
+        kotlin.srcDir(rootProject.layout.projectDirectory.dir("src/prayer-domain/main/kotlin"))
+    }
     sourceSets.named("test") {
         kotlin.srcDir(rootProject.layout.projectDirectory.dir("tests/prayer-domain"))
     }

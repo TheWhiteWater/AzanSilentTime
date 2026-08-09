@@ -50,6 +50,14 @@ android {
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
     }
+
+    sourceSets {
+        named("main") {
+            java.srcDir(rootProject.layout.projectDirectory.dir("src/app/main/kotlin"))
+            manifest.srcFile(rootProject.layout.projectDirectory.file("src/app/main/AndroidManifest.xml"))
+            res.srcDir(rootProject.layout.projectDirectory.dir("src/app/main/res"))
+        }
+    }
 }
 
 kotlin {
