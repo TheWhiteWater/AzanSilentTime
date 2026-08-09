@@ -15,6 +15,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import nz.co.redice.azansilenttime.BuildConfig
 import nz.co.redice.azansilenttime.configuration.AzanConfigurationRepository
 
 interface AzanBackgroundRuntime {
@@ -98,7 +99,14 @@ object RecoveryActionMapper {
 
 class AzanTransitionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val transition = TransitionIntentDecoder.decode(intent, Instant.now()) ?: return
+        val decoded = TransitionIntentDecoder.decode(intent, Instant.now()) ?: return
+        val transition = if (
+            BuildConfig.DEBUG && intent.getBooleanExtra(DEBUG_OBSERVED_AT_EFFECTIVE, false)
+        ) {
+            decoded.copy(observedAt = decoded.effectiveAt)
+        } else {
+            decoded
+        }
         val runtime = AzanRuntimeLocator.current() ?: return
         val pending = goAsync()
         RECEIVER_SCOPE.launch {
@@ -130,5 +138,7 @@ class AzanRecoveryReceiver : BoundedAzanRecoveryReceiver()
 
 class AzanExactAlarmCapabilityReceiver : BoundedAzanRecoveryReceiver()
 
+private const val DEBUG_OBSERVED_AT_EFFECTIVE =
+    "nz.co.redice.azansilenttime.debug.OBSERVED_AT_EFFECTIVE"
 private val RECEIVER_SCOPE = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 private val RECEIVER_DISPATCHER = BoundedReceiverDispatcher()

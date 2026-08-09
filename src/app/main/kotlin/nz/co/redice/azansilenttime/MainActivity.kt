@@ -25,7 +25,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
+import dev.modekit.core.Transition
+import dev.modekit.core.TriggerSource
 import dev.modekit.dnd.android.NotificationManagerZenRulePlatform
+import dev.modekit.runtime.RegistrationEvidenceStatus
+import dev.modekit.runtime.RoomRuntimeStore
 import dev.modekit.runtime.RuntimeReconcileReason
 import dev.modekit.schedule.android.AlarmManagerExactAlarmPlatform
 import java.time.Duration
@@ -55,6 +59,7 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var coordinator: AzanCoordinator
     @Inject lateinit var alarmPlatform: AlarmManagerExactAlarmPlatform
     @Inject lateinit var dndPlatform: NotificationManagerZenRulePlatform
+    @Inject lateinit var runtimeStore: RoomRuntimeStore
 
     private var setupState by mutableStateOf(AzanSetupUiState())
     private var todayState by mutableStateOf<TodayUiState?>(null)
@@ -92,6 +97,7 @@ class MainActivity : ComponentActivity() {
                             onExactAlarmSettings = ::openExactAlarmSettings,
                             onDndSettings = ::openDndSettings,
                             onRefresh = ::load,
+                            onTestTransition = ::testNextTransition,
                         )
                     }
                 }
@@ -165,6 +171,46 @@ class MainActivity : ComponentActivity() {
         )
     }
 
+    private fun testNextTransition() {
+        lifecycleScope.launch {
+            val snapshot = runtimeStore.snapshot()
+            val openSession = snapshot.sessions.firstOrNull { it.closedAt == null }
+            val processed = snapshot.transitionReceipts.mapTo(mutableSetOf()) { it.transitionId }
+            val registration = snapshot.registrations
+                .asSequence()
+                .filter {
+                    it.status == RegistrationEvidenceStatus.DESIRED ||
+                        it.status == RegistrationEvidenceStatus.REGISTERED
+                }
+                .filter { evidence ->
+                    if (openSession == null) {
+                        evidence.kind == dev.modekit.core.TransitionKind.ENTER &&
+                            evidence.transitionId !in processed
+                    } else {
+                        evidence.kind == dev.modekit.core.TransitionKind.EXIT &&
+                            evidence.ruleId == openSession.ruleId &&
+                            evidence.ruleRevision == openSession.ruleRevision
+                    }
+                }
+                .minByOrNull { it.triggerAt }
+                ?: return@launch
+            runCatching {
+                coordinator.deliver(
+                    Transition(
+                        id = registration.transitionId,
+                        ruleId = registration.ruleId,
+                        ruleRevision = registration.ruleRevision,
+                        kind = registration.kind,
+                        effectiveAt = registration.triggerAt,
+                        observedAt = registration.triggerAt,
+                        source = TriggerSource.SCHEDULE,
+                    ),
+                )
+            }
+            load()
+        }
+    }
+
     private fun openExactAlarmSettings() {
         startActivity(
             Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).setData(
@@ -203,6 +249,7 @@ private fun TodayScreen(
     onExactAlarmSettings: () -> Unit,
     onDndSettings: () -> Unit,
     onRefresh: () -> Unit,
+    onTestTransition: () -> Unit,
 ) {
     val configuration = state.configuration
     val formatter = DateTimeFormatter.ofPattern("HH:mm").withZone(configuration.zoneId)
@@ -237,6 +284,11 @@ private fun TodayScreen(
             }
         }
         state.runtimeIssue?.let { Text("Runtime: $it", color = MaterialTheme.colorScheme.error) }
+        if (BuildConfig.DEBUG) {
+            Button(onClick = onTestTransition, modifier = Modifier.fillMaxWidth()) {
+                Text("Run next transition now (debug)")
+            }
+        }
         OutlinedButton(onClick = onRefresh, modifier = Modifier.fillMaxWidth()) { Text("Refresh") }
         OutlinedButton(onClick = onEdit, modifier = Modifier.fillMaxWidth()) { Text("Edit setup") }
         Text("Calculated guidance only; verify against your trusted local timetable.")
