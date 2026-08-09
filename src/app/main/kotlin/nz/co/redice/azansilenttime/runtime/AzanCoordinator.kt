@@ -53,10 +53,9 @@ class AzanCoordinator(
     private val effectDrainer: AzanEffectDrainer,
     private val clock: Clock = Clock.systemUTC(),
     private val projector: AzanRuleProjector = AzanRuleProjector(),
-    private val registrationPlanner: DefaultRuntimeRegistrationPlanner =
-        DefaultRuntimeRegistrationPlanner(limit = TRANSITION_HORIZON),
 ) {
     private val mutex = Mutex()
+    private val registrationPlanner = DefaultRuntimeRegistrationPlanner(limit = TRANSITION_HORIZON)
 
     suspend fun recover(reason: RuntimeReconcileReason): AzanCoordinatorResult = mutex.withLock {
         val now = Instant.now(clock)
