@@ -43,7 +43,11 @@ class CoordinatorAzanBackgroundRuntime(
                 now = Instant.now(clock),
             )
         }
-        coordinator.recover(reason)
+        try {
+            coordinator.recover(reason)
+        } catch (error: AzanCoordinatorException) {
+            if (error.code != AzanCoordinatorFailureCode.CONFIGURATION_MISSING) throw error
+        }
     }
 }
 
