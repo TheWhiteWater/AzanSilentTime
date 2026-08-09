@@ -13,7 +13,7 @@
 
 ## Release decisions
 
-- Monetization: before public production, choose between the recommended no-ad freemium model (one automated prayer free, all five via a one-time Lifetime Pro purchase) and a paid-up-front listing. A full-free launch, ads, or subscription requires an explicit owner decision; see [`MONETIZATION_STRATEGY.md`](../product/MONETIZATION_STRATEGY.md).
+- Monetization implementation: ADR-0004 selects 30 days of full automation followed by a localized one-time Lifetime Unlock, initially targeting USD 29.99 equivalent. Before public production, implement the durable trial/Billing contract and decide whether verified legacy public users are grandfathered; see [`MONETIZATION_STRATEGY.md`](../product/MONETIZATION_STRATEGY.md).
 
 ## Explicitly deferred, not blocking debug MVP
 

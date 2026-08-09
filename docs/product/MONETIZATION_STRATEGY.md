@@ -1,27 +1,18 @@
 # Monetization strategy and options review
 
-**Status:** proposed owner decision  
+**Status:** owner model selected; implementation pending  
 **Date:** 2026-08-09  
-**Decision deadline:** before public Play production availability
+**Authority:** [`ADR-0004`](../decisions/ADR-0004-THIRTY-DAY-TRIAL-LIFETIME-UNLOCK.md)
 
 ## Executive answer
 
-A free launch plus a voluntary `Supporter` purchase is primarily a validation and donation strategy. It is **not** a strong standalone business model. If Azan Silent Time is expected to earn from the first public cohorts, the strongest fit is:
+The selected model is:
 
-> **No-ad freemium with a one-time Lifetime Pro purchase.**
+> **30 days of complete automation free, then one Lifetime Unlock. No ads and no subscription.**
 
-Recommended packaging hypothesis:
+The initial price hypothesis is **USD 29.99 equivalent**, localized by Google Play and never hard-coded in the APK. The owner-approved range is USD 20–50; USD 29.99 is the starting recommendation, with higher/lower points tested only after conversion evidence.
 
-| Free | Lifetime Pro |
-|---|---|
-| All five prayer times and provenance | Everything in Free |
-| Offline city/current/manual location | Automatic DND for all five selected prayers |
-| One user-selected automatic silent prayer | Future premium convenience: per-prayer durations, global pause preserving selections, widget, saved profiles |
-| No ads, account, or subscription | One permanent purchase; no subscription |
-
-Suggested initial price hypothesis: **USD 4.99 equivalent**, localized by Google Play. Price experiments should replace opinion once the listing has traffic.
-
-This gives the user a real, indefinitely usable free trial of the core automation while charging for the complete five-prayer convenience. It also avoids taking previously-free functionality away later. If we do not want any feature gating, then the honest model is either paid-up-front or a mostly free/donation-funded product.
+After expiry, calculated times and settings remain available, but new automatic DND windows require Lifetime Unlock. A window that began before expiry safely reaches its normal EXIT. Configuration is preserved so purchase can restore automation without setup loss.
 
 ## Why the previous recommendation sounded free
 
@@ -43,6 +34,12 @@ Public Google Play listing badges observed on 2026-08-09:
 This is not revenue evidence, but it illustrates the product trade-off: ads/IAP commonly accompany high-session content ecosystems, while narrow prayer utilities often remain free or trust-funded. Azan is currently a low-session utility, not a Quran/content ecosystem.
 
 ## Options review
+
+### Selected — 30-day full trial plus Lifetime Unlock
+
+Users receive complete five-prayer automation for 30 days after the first successful automation activation. After expiry, times/settings remain visible and new automatic windows require the permanent `lifetime_unlock` purchase. Initial hypothesis: USD 29.99 equivalent.
+
+This provides OEM proof before payment, charges for the actual automation value, avoids ads/subscription, and does not require artificial daily engagement. Its main cost is a larger entitlement/Billing/recovery contract; see ADR-0004.
 
 ### Option A — paid app up front
 
@@ -68,7 +65,7 @@ Google Play states that a paid app may become free, but once an app has been off
 
 **Best when:** immediate revenue and minimal code matter more than adoption.
 
-### Option B — no-ad freemium plus Lifetime Pro — recommended business model
+### Option B — one-prayer free tier plus Lifetime Pro — alternative not selected
 
 **Free tier**
 
@@ -171,8 +168,9 @@ These are scenario formulas, not forecasts:
 | Model | Example per 10,000 relevant users/install opportunities |
 |---|---|
 | Supporter | 0.5% × USD 3.99 = USD 199.50 gross |
-| Lifetime Pro | 2% × USD 4.99 = USD 998 gross |
-| Lifetime Pro | 5% × USD 4.99 = USD 2,495 gross |
+| 30-day trial → Lifetime Unlock | 1% × USD 29.99 = USD 2,999 gross |
+| 30-day trial → Lifetime Unlock | 3% × USD 29.99 = USD 8,997 gross |
+| 30-day trial → Lifetime Unlock | 5% × USD 29.99 = USD 14,995 gross |
 | Ads | 40,000 impressions × USD 0.50–3.00 eCPM = USD 20–120 gross/month |
 | Paid upfront | Revenue equals paid installs × listing price, but paid-install conversion is the central unknown |
 
@@ -186,18 +184,13 @@ Continue the current release-critical UX and reliability work without Billing. I
 
 ### Before public production
 
-Choose one of two serious commercial paths:
+Implement the selected 30-day app-owned trial and Play Lifetime Unlock. Do not publicly launch full automation indefinitely free, and do not add ads/subscription as a shortcut.
 
-1. **Recommended:** implement no-ad freemium + Lifetime Pro at USD 4.99 equivalent.
-2. **Simplest immediate revenue:** make the listing paid up front at USD 2.99–4.99 before it is ever offered free publicly.
-
-Do not publicly launch full automation free with a vague promise to monetize later unless the owner intentionally chooses the community/portfolio model. Removing free functionality after users depend on it would be worse than deciding the tier boundary now.
-
-### If Lifetime Pro is selected
+### Billing and entitlement wave
 
 A separate frozen TDD wave must define:
 
-- exact free/Pro feature boundary;
+- exact trial start/expiry and post-expiry behavior;
 - purchase, pending, cancelled, restore, and acknowledgement states;
 - cached permanent entitlement and offline/Play-unavailable behavior;
 - upgrade/downgrade reconciliation without leaving DND active or silently corrupting selected prayers;
@@ -205,16 +198,13 @@ A separate frozen TDD wave must define:
 - Data Safety/privacy changes;
 - client-only validation risk versus a bounded verification backend.
 
-## Current recommendation
+## Selected execution direction
 
 **No ads. No subscription. No public full-free launch by accident.**
 
-Use internal testing while the app is technically finalized. Before public production, either:
+Internal testing continues while the app is technically finalized. Before public production, implement the app-owned 30-day trial and Google Play `lifetime_unlock` non-consumable under frozen tests. Use USD 29.99 equivalent as the initial Play price hypothesis.
 
-- ship a **one-prayer free / all-five Lifetime Pro** model at an initial USD 4.99 equivalent; or
-- deliberately choose a paid-up-front listing for maximum simplicity.
-
-The owner decision between those two should be made after confirming whether this is a new Play listing or an upgrade of the legacy signed listing.
+Listing/signing identity still determines whether legacy public users must be grandfathered; it no longer changes the selected model for new users.
 
 ## Official references
 

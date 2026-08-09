@@ -20,6 +20,7 @@
 - [`ADR-0001`](decisions/ADR-0001-CLEAN-KOTLIN-REBUILD.md) — clean Kotlin rebuild; legacy remains in Git history.
 - [`ADR-0002`](decisions/ADR-0002-MODEKIT-ARTIFACT-BOUNDARY.md) — separate repository consuming pinned Maven artifacts.
 - [`ADR-0003`](decisions/ADR-0003-OFFLINE-CITY-INDEX.md) — private offline city/town autocomplete with Advanced coordinate fallback.
+- [`ADR-0004`](decisions/ADR-0004-THIRTY-DAY-TRIAL-LIFETIME-UNLOCK.md) — 30-day full automation trial followed by a one-time Lifetime Unlock.
 
 ## Testing
 
@@ -42,7 +43,7 @@
 ## Product
 
 - [`MVP_SCOPE.md`](product/MVP_SCOPE.md)
-- [`MONETIZATION_STRATEGY.md`](product/MONETIZATION_STRATEGY.md) — proposed free/no-ads launch and optional one-time Supporter path.
+- [`MONETIZATION_STRATEGY.md`](product/MONETIZATION_STRATEGY.md) — selected 30-day trial, Lifetime Unlock, and reviewed alternatives.
 - [`LEGACY_BEHAVIOR_AUDIT.md`](legacy/LEGACY_BEHAVIOR_AUDIT.md)
 - [`WORK_BREAKDOWN.md`](planning/WORK_BREAKDOWN.md)
 - [`OPEN_QUESTIONS.md`](planning/OPEN_QUESTIONS.md)

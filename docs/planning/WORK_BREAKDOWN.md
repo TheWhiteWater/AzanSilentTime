@@ -17,8 +17,10 @@ Those prayer-specific sources/tests are inputs to migrate into this repository; 
 6. Add protected recovery receivers, transition decoder, exact-alarm capability recovery, process-start policy, and owned DND graph.
 7. Add Compose setup/today UI, permission readiness, diagnostics, and accessibility tests.
 8. Replace coordinate-first setup with the accepted offline city/town index, current-device action, and Advanced manual fallback.
-9. Run canonical debug/release/build/lint audit.
-10. After advance notice, perform physical coexistence acceptance beside QuietRules.
+9. Finish release-critical utility UX: D/D+1 next window, active/readiness truth, system time format, and privacy/version surface.
+10. Implement ADR-0004 entitlement under a separate frozen wave: 30-day automation-ready trial, Play Lifetime Unlock, expiry safety, restore/offline behavior, and explicit Room migration.
+11. Run canonical debug/release/build/lint audit.
+12. After advance notice, perform physical coexistence acceptance beside QuietRules, including trial-expiry safety without changing foreign rules.
 
 ## Exit rule
 

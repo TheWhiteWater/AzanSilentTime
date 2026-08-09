@@ -60,9 +60,13 @@ Required recovery paths are process start, boot, time set, timezone change, pack
 - bounded durable diagnostics;
 - visible stale-location or recalculation failure state.
 
+## Commercial entitlement
+
+New users receive 30 days of complete automation beginning only after the first successful automation-ready durable reconciliation. After expiry, calculated times and configuration remain available, but new automatic windows require the non-consumable Google Play `lifetime_unlock`. Initial pricing hypothesis is USD 29.99 equivalent, localized by Play and never hard-coded. A valid pre-expiry window reaches its normal EXIT; expiry must never leave owned DND active or delete configuration. Ads and subscriptions are not used. ADR-0004 owns the complete entitlement contract.
+
 ## Privacy and permissions
 
-Foreground coarse/fine location is requested only after an explicit action and stopped after one acceptable fix or timeout. City/town autocomplete uses an attributed app-bundled GeoNames snapshot and performs no runtime request. No background location, online or Android geocoding, reverse geocoding, automatic timezone inference, network prayer API, analytics, ads, cloud account, or remote configuration is allowed.
+Foreground coarse/fine location is requested only after an explicit action and stopped after one acceptable fix or timeout. City/town autocomplete uses an attributed app-bundled GeoNames snapshot and performs no runtime request. No background location, online or Android geocoding, reverse geocoding, automatic timezone inference, network prayer API, analytics, ads, cloud account, or remote configuration is allowed. Play Billing, when implemented, remains isolated from coordinates, city queries, prayer selections, and DND runtime state.
 
 ## Deferred
 
