@@ -1,28 +1,36 @@
 package nz.co.redice.azansilenttime
 
+import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationManager
 import android.net.Uri
 import android.os.Bundle
+import android.os.CancellationSignal
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.core.location.LocationManagerCompat
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import dev.modekit.core.Transition
@@ -35,8 +43,9 @@ import dev.modekit.schedule.android.AlarmManagerExactAlarmPlatform
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
+import java.time.ZoneId
 import javax.inject.Inject
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import nz.co.redice.azansilenttime.configuration.AzanConfiguration
 import nz.co.redice.azansilenttime.configuration.AzanConfigurationDraft
@@ -44,13 +53,17 @@ import nz.co.redice.azansilenttime.configuration.AzanConfigurationRepository
 import nz.co.redice.azansilenttime.configuration.LocationMode
 import nz.co.redice.azansilenttime.prayer.Prayer
 import nz.co.redice.azansilenttime.prayer.PrayerCalculationInput
-import nz.co.redice.azansilenttime.prayer.PrayerDay
 import nz.co.redice.azansilenttime.prayer.PrayerTimeCalculator
 import nz.co.redice.azansilenttime.runtime.AzanCoordinator
-import nz.co.redice.azansilenttime.ui.AzanSetupScreen
+import nz.co.redice.azansilenttime.ui.AzanBottomBar
+import nz.co.redice.azansilenttime.ui.AzanDestination
+import nz.co.redice.azansilenttime.ui.AzanLocationScreen
+import nz.co.redice.azansilenttime.ui.AzanSettingsScreen
 import nz.co.redice.azansilenttime.ui.AzanSetupUiState
 import nz.co.redice.azansilenttime.ui.AzanSetupValidation
-import nz.co.redice.azansilenttime.ui.displayName
+import nz.co.redice.azansilenttime.ui.AzanSilentTimeTheme
+import nz.co.redice.azansilenttime.ui.AzanTodayScreen
+import nz.co.redice.azansilenttime.ui.AzanTodayUiState
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -62,43 +75,97 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var runtimeStore: RoomRuntimeStore
 
     private var setupState by mutableStateOf(AzanSetupUiState())
-    private var todayState by mutableStateOf<TodayUiState?>(null)
+    private var todayState by mutableStateOf<AzanTodayUiState?>(null)
+    private var initialLoadComplete by mutableStateOf(false)
+    private var locationCancellation: CancellationSignal? = null
+
+    private val locationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) { grants ->
+        if (grants[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+            grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        ) {
+            acquireCurrentLocation()
+        } else {
+            setupState = setupState.copy(
+                locating = false,
+                message = "Location permission was not granted. You can enter coordinates manually.",
+            )
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme {
+            AzanSilentTimeTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     val today = todayState
-                    if (today == null) {
-                        AzanSetupScreen(
+                    if (!initialLoadComplete) {
+                        Column(
+                            modifier = Modifier.fillMaxSize(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            CircularProgressIndicator()
+                            Text("Loading prayer times", modifier = Modifier.padding(top = 16.dp))
+                        }
+                    } else if (today == null) {
+                        AzanLocationScreen(
                             state = setupState,
-                            onLatitudeChange = { setupState = setupState.copy(latitude = it, message = null) },
-                            onLongitudeChange = { setupState = setupState.copy(longitude = it, message = null) },
-                            onZoneChange = { setupState = setupState.copy(zoneId = it, message = null) },
-                            onMethodChange = { setupState = setupState.copy(method = it) },
-                            onMadhabChange = { setupState = setupState.copy(madhab = it) },
-                            onPrayerToggle = { prayer, enabled ->
-                                setupState = setupState.copy(
-                                    enabledPrayers = if (enabled) {
-                                        setupState.enabledPrayers + prayer
-                                    } else {
-                                        setupState.enabledPrayers - prayer
-                                    },
-                                )
-                            },
-                            onDurationChange = { setupState = setupState.copy(durationMinutes = it) },
-                            onSave = ::save,
+                            firstRun = true,
+                            onLatitudeChange = ::setManualLatitude,
+                            onLongitudeChange = ::setManualLongitude,
+                            onZoneChange = ::setManualZone,
+                            onUseCurrentLocation = ::requestCurrentLocation,
+                            onSave = { save(setupState) },
                         )
                     } else {
-                        TodayScreen(
-                            state = today,
-                            onEdit = { todayState = null },
-                            onExactAlarmSettings = ::openExactAlarmSettings,
-                            onDndSettings = ::openDndSettings,
-                            onRefresh = ::load,
-                            onTestTransition = ::testNextTransition,
-                        )
+                        var destinationName by rememberSaveable { mutableStateOf(AzanDestination.TODAY.name) }
+                        val destination = runCatching { AzanDestination.valueOf(destinationName) }
+                            .getOrDefault(AzanDestination.TODAY)
+                        Scaffold(
+                            bottomBar = {
+                                AzanBottomBar(
+                                    selected = destination,
+                                    onDestination = { destinationName = it.name },
+                                )
+                            },
+                        ) { contentPadding ->
+                            Surface(modifier = Modifier.fillMaxSize(), color = androidx.compose.material3.MaterialTheme.colorScheme.background) {
+                                Box(
+                                    modifier = Modifier.fillMaxSize().then(Modifier.padding(contentPadding)),
+                                ) {
+                                    when (destination) {
+                                        AzanDestination.TODAY -> AzanTodayScreen(
+                                            state = today,
+                                            onPrayerToggle = ::setPrayerEnabled,
+                                        )
+                                        AzanDestination.LOCATION -> AzanLocationScreen(
+                                            state = setupState,
+                                            firstRun = false,
+                                            onLatitudeChange = ::setManualLatitude,
+                                            onLongitudeChange = ::setManualLongitude,
+                                            onZoneChange = ::setManualZone,
+                                            onUseCurrentLocation = ::requestCurrentLocation,
+                                            onSave = { save(setupState) },
+                                        )
+                                        AzanDestination.SETTINGS -> AzanSettingsScreen(
+                                            state = setupState,
+                                            today = today,
+                                            onMethodChange = { setupState = setupState.copy(method = it, message = null) },
+                                            onMadhabChange = { setupState = setupState.copy(madhab = it, message = null) },
+                                            onDurationChange = {
+                                                setupState = setupState.copy(durationMinutes = it, message = null)
+                                            },
+                                            onExactAlarmSettings = ::openExactAlarmSettings,
+                                            onDndSettings = ::openDndSettings,
+                                            onSave = { save(setupState) },
+                                            onTestTransition = ::testNextTransition,
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -108,34 +175,50 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (todayState != null) load()
+        if (todayState != null && !setupState.locating) load()
+    }
+
+    override fun onDestroy() {
+        locationCancellation?.cancel()
+        locationCancellation = null
+        super.onDestroy()
     }
 
     private fun load() {
         lifecycleScope.launch {
-            val configuration = configurationRepository.get() ?: return@launch
+            val configuration = configurationRepository.get()
+            if (configuration == null) {
+                todayState = null
+                initialLoadComplete = true
+                return@launch
+            }
             setupState = configuration.toSetupState()
+            todayState = buildTodayState(configuration, null)
+            initialLoadComplete = true
             val result = runCatching { coordinator.recover(RuntimeReconcileReason.PROCESS_START) }
-            todayState = buildTodayState(configuration, result.exceptionOrNull()?.message)
+            if (result.isFailure) {
+                todayState = buildTodayState(configuration, result.exceptionOrNull()?.message)
+            }
         }
     }
 
-    private fun save() {
-        val valid = setupState.validation as? AzanSetupValidation.Valid ?: return
-        setupState = setupState.copy(saving = true, message = null)
+    private fun save(nextState: AzanSetupUiState) {
+        val valid = nextState.validation as? AzanSetupValidation.Valid ?: return
+        val savingState = nextState.copy(saving = true, message = null)
+        setupState = savingState
         lifecycleScope.launch {
             runCatching {
                 val configuration = configurationRepository.save(
                     AzanConfigurationDraft(
-                        locationMode = LocationMode.MANUAL,
+                        locationMode = savingState.locationMode,
                         coordinates = valid.coordinates,
                         zoneId = valid.zoneId,
                         locationNeedsConfirmation = false,
-                        method = setupState.method,
-                        madhab = setupState.madhab,
-                        enabledPrayers = setupState.enabledPrayers,
-                        silentDuration = Duration.ofMinutes(setupState.durationMinutes),
-                        locationLabel = null,
+                        method = savingState.method,
+                        madhab = savingState.madhab,
+                        enabledPrayers = savingState.enabledPrayers,
+                        silentDuration = Duration.ofMinutes(savingState.durationMinutes),
+                        locationLabel = savingState.locationLabel,
                     ),
                     Instant.now(),
                 )
@@ -145,12 +228,135 @@ class MainActivity : ComponentActivity() {
                 setupState = configuration.toSetupState()
                 todayState = buildTodayState(configuration, null)
             }.onFailure { error ->
-                setupState = setupState.copy(saving = false, message = error.message ?: "Save failed")
+                setupState = savingState.copy(
+                    saving = false,
+                    message = error.message ?: "Could not save changes",
+                )
             }
         }
     }
 
-    private fun buildTodayState(configuration: AzanConfiguration, runtimeIssue: String?): TodayUiState {
+    private fun setPrayerEnabled(prayer: Prayer, enabled: Boolean) {
+        val nextState = setupState.copy(
+            enabledPrayers = if (enabled) {
+                setupState.enabledPrayers + prayer
+            } else {
+                setupState.enabledPrayers - prayer
+            },
+            message = null,
+        )
+        setupState = nextState
+        save(nextState)
+    }
+
+    private fun setManualLatitude(value: String) {
+        setupState = setupState.copy(
+            latitude = value,
+            locationMode = LocationMode.MANUAL,
+            locationLabel = null,
+            message = null,
+        )
+    }
+
+    private fun setManualLongitude(value: String) {
+        setupState = setupState.copy(
+            longitude = value,
+            locationMode = LocationMode.MANUAL,
+            locationLabel = null,
+            message = null,
+        )
+    }
+
+    private fun setManualZone(value: String) {
+        setupState = setupState.copy(
+            zoneId = value,
+            locationMode = LocationMode.MANUAL,
+            locationLabel = null,
+            message = null,
+        )
+    }
+
+    private fun requestCurrentLocation() {
+        setupState = setupState.copy(locating = true, message = null)
+        if (hasLocationPermission()) {
+            acquireCurrentLocation()
+        } else {
+            locationPermissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION,
+                ),
+            )
+        }
+    }
+
+    private fun hasLocationPermission(): Boolean =
+        ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED
+
+    @SuppressLint("MissingPermission")
+    private fun acquireCurrentLocation() {
+        if (!hasLocationPermission()) {
+            setupState = setupState.copy(locating = false, message = "Location permission is required.")
+            return
+        }
+        val manager = getSystemService(LocationManager::class.java)
+        val provider = listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)
+            .firstOrNull { runCatching { manager.isProviderEnabled(it) }.getOrDefault(false) }
+        if (provider == null) {
+            setupState = setupState.copy(
+                locating = false,
+                message = "Turn on device location, or enter coordinates manually.",
+            )
+            return
+        }
+
+        locationCancellation?.cancel()
+        val cancellation = CancellationSignal()
+        locationCancellation = cancellation
+        LocationManagerCompat.getCurrentLocation(
+            manager,
+            provider,
+            cancellation,
+            ContextCompat.getMainExecutor(this),
+        ) { location -> applyCurrentLocation(location, cancellation) }
+        lifecycleScope.launch {
+            delay(CURRENT_LOCATION_TIMEOUT_MILLIS)
+            if (locationCancellation === cancellation) {
+                cancellation.cancel()
+                locationCancellation = null
+                setupState = setupState.copy(
+                    locating = false,
+                    message = "Location timed out. Try again or enter coordinates manually.",
+                )
+            }
+        }
+    }
+
+    private fun applyCurrentLocation(location: Location?, cancellation: CancellationSignal) {
+        if (locationCancellation !== cancellation) return
+        locationCancellation = null
+        if (location == null) {
+            setupState = setupState.copy(
+                locating = false,
+                message = "Could not get a current location. Try again or enter coordinates manually.",
+            )
+            return
+        }
+        setupState = setupState.copy(
+            latitude = location.latitude.toString(),
+            longitude = location.longitude.toString(),
+            zoneId = ZoneId.systemDefault().id,
+            locationMode = LocationMode.CURRENT_DEVICE,
+            locationLabel = "Current device",
+            locating = false,
+            message = "Current location found. Review it, then save.",
+        )
+    }
+
+    private fun buildTodayState(configuration: AzanConfiguration, runtimeIssue: String?): AzanTodayUiState {
         val date = LocalDate.now(configuration.zoneId)
         val day = calculator.calculate(
             PrayerCalculationInput(
@@ -162,7 +368,7 @@ class MainActivity : ComponentActivity() {
                 silentDuration = configuration.silentDuration,
             ),
         )
-        return TodayUiState(
+        return AzanTodayUiState(
             configuration = configuration,
             day = day,
             exactAlarmReady = alarmPlatform.canScheduleExactAlarms(),
@@ -172,6 +378,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun testNextTransition() {
+        if (!BuildConfig.DEBUG) return
         lifecycleScope.launch {
             val snapshot = runtimeStore.snapshot()
             val openSession = snapshot.sessions.firstOrNull { it.closedAt == null }
@@ -227,70 +434,15 @@ class MainActivity : ComponentActivity() {
         latitude = coordinates.latitude.toString(),
         longitude = coordinates.longitude.toString(),
         zoneId = zoneId.id,
+        locationMode = locationMode,
+        locationLabel = locationLabel,
         method = method,
         madhab = madhab,
         enabledPrayers = enabledPrayers,
         durationMinutes = silentDuration.toMinutes(),
     )
-}
 
-private data class TodayUiState(
-    val configuration: AzanConfiguration,
-    val day: PrayerDay,
-    val exactAlarmReady: Boolean,
-    val dndReady: Boolean,
-    val runtimeIssue: String?,
-)
-
-@androidx.compose.runtime.Composable
-private fun TodayScreen(
-    state: TodayUiState,
-    onEdit: () -> Unit,
-    onExactAlarmSettings: () -> Unit,
-    onDndSettings: () -> Unit,
-    onRefresh: () -> Unit,
-    onTestTransition: () -> Unit,
-) {
-    val configuration = state.configuration
-    val formatter = DateTimeFormatter.ofPattern("HH:mm").withZone(configuration.zoneId)
-    Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text("Today", style = MaterialTheme.typography.headlineMedium)
-        Text("${state.day.date} • ${configuration.zoneId.id}")
-        state.day.occurrences.forEach { occurrence ->
-            Text(
-                "${occurrence.prayer.displayName}: ${formatter.format(occurrence.prayerAt)} · silent ${configuration.silentDuration.toMinutes()} min" +
-                    if (occurrence.prayer in configuration.enabledPrayers) "" else " · off",
-                style = MaterialTheme.typography.bodyLarge,
-            )
-        }
-        Text("Calculation provenance", style = MaterialTheme.typography.titleMedium)
-        Text("${configuration.method.name} • ${configuration.madhab.name}")
-        Text("${configuration.coordinates.latitude}, ${configuration.coordinates.longitude}")
-        Text(state.day.calculationFingerprint, style = MaterialTheme.typography.bodySmall)
-        Text("Readiness", style = MaterialTheme.typography.titleMedium)
-        Text(if (state.exactAlarmReady) "Exact alarms: ready" else "Exact alarms: access required")
-        if (!state.exactAlarmReady) {
-            Button(onClick = onExactAlarmSettings, modifier = Modifier.fillMaxWidth()) {
-                Text("Allow exact alarms")
-            }
-        }
-        Text(if (state.dndReady) "Do Not Disturb: ready" else "Do Not Disturb: access required")
-        if (!state.dndReady) {
-            Button(onClick = onDndSettings, modifier = Modifier.fillMaxWidth()) {
-                Text("Allow Do Not Disturb")
-            }
-        }
-        state.runtimeIssue?.let { Text("Runtime: $it", color = MaterialTheme.colorScheme.error) }
-        if (BuildConfig.DEBUG) {
-            Button(onClick = onTestTransition, modifier = Modifier.fillMaxWidth()) {
-                Text("Run next transition now (debug)")
-            }
-        }
-        OutlinedButton(onClick = onRefresh, modifier = Modifier.fillMaxWidth()) { Text("Refresh") }
-        OutlinedButton(onClick = onEdit, modifier = Modifier.fillMaxWidth()) { Text("Edit setup") }
-        Text("Calculated guidance only; verify against your trusted local timetable.")
+    private companion object {
+        const val CURRENT_LOCATION_TIMEOUT_MILLIS = 20_000L
     }
 }

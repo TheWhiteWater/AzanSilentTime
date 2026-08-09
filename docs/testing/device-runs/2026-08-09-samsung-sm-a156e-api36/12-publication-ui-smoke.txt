@@ -1,0 +1,25 @@
+Azan publication UI physical smoke
+2026-08-09T09:17:48Z
+
+Device:
+SM-A156E
+36
+APK:
+afedc390e64387a22301417c971d8a3e2682a6a5796d9978500fc36a9e37a2bf  app/build/outputs/apk/debug/app-debug.apk
+Package:
+    versionCode=1 minSdk=26 targetSdk=36
+    versionName=0.1.0
+Screens:
+- Today: configured launch resolves directly to five prayer cards and bottom Today/Location/Settings navigation.
+- Location: manual values and explicit Use current location action are separate from calculation settings.
+- Settings: method, madhab, all five supported durations, readiness and calculation details are separate.
+Foreground location smoke:
+- User action opened Android runtime permission prompt; Only this time was selected.
+- Device location providers were disabled, so app returned: Turn on device location, or enter coordinates manually.
+- No background location was requested. Success coordinates were not claimed or saved in this smoke.
+Safety after smoke:
+auto_time=1
+timezone=Pacific/Auckland
+id=03118d02678f42b6a8137c99870f8719
+state=STATE_FALSE
+exact_alarm=SCHEDULE_EXACT_ALARM: allow 

@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import java.time.ZoneId
+import nz.co.redice.azansilenttime.configuration.LocationMode
 import nz.co.redice.azansilenttime.prayer.Coordinates
 import nz.co.redice.azansilenttime.prayer.Prayer
 import nz.co.redice.azansilenttime.prayer.PrayerCalculationMethod
@@ -54,11 +55,14 @@ data class AzanSetupUiState(
     val latitude: String = "",
     val longitude: String = "",
     val zoneId: String = ZoneId.systemDefault().id,
+    val locationMode: LocationMode = LocationMode.MANUAL,
+    val locationLabel: String? = null,
     val method: PrayerCalculationMethod = PrayerCalculationMethod.MUSLIM_WORLD_LEAGUE,
     val madhab: PrayerMadhab = PrayerMadhab.SHAFI,
     val enabledPrayers: Set<Prayer> = Prayer.entries.toSet(),
     val durationMinutes: Long = 15,
     val saving: Boolean = false,
+    val locating: Boolean = false,
     val message: String? = null,
 ) {
     val validation: AzanSetupValidation
@@ -164,16 +168,19 @@ fun AzanSetupScreen(
 }
 
 @Composable
-private fun MethodPicker(
+fun MethodPicker(
     selected: PrayerCalculationMethod,
     onSelected: (PrayerCalculationMethod) -> Unit,
+    showHeading: Boolean = true,
 ) {
     var expanded by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("Calculation method", style = MaterialTheme.typography.titleMedium)
+        if (showHeading) {
+            Text("Calculation method", style = MaterialTheme.typography.titleMedium)
+        }
         Box {
             OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
-                Text(selected.name.replace('_', ' ').lowercase().replaceFirstChar(Char::uppercase))
+                Text(selected.displayLabel)
             }
             DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                 PrayerCalculationMethod.entries.forEach { method ->
