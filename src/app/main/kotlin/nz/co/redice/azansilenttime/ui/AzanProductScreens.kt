@@ -43,6 +43,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -172,7 +175,12 @@ fun AzanTodayScreen(
                     Switch(
                         checked = enabled,
                         onCheckedChange = { onPrayerToggle(occurrence.prayer, it) },
-                        modifier = Modifier.testTag("prayer-${occurrence.prayer.name.lowercase()}"),
+                        modifier = Modifier
+                            .testTag("prayer-${occurrence.prayer.name.lowercase()}")
+                            .semantics {
+                                contentDescription = "${occurrence.prayer.displayName} silent window"
+                                stateDescription = if (enabled) "Enabled" else "Disabled"
+                            },
                     )
                 }
             }
@@ -384,8 +392,8 @@ fun AzanSettingsScreen(
             Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
         }
 
-        if (BuildConfig.DEBUG && onTestTransition != null) {
-            OutlinedButton(onClick = onTestTransition, modifier = Modifier.fillMaxWidth()) {
+        if (shouldShowTransitionDiagnostic(BuildConfig.DEBUG, onTestTransition != null)) {
+            OutlinedButton(onClick = requireNotNull(onTestTransition), modifier = Modifier.fillMaxWidth()) {
                 Text("Run next transition now (debug)")
             }
         }
@@ -466,6 +474,8 @@ private fun DetailRow(label: String, value: String) {
         )
     }
 }
+
+fun shouldShowTransitionDiagnostic(debug: Boolean, hasAction: Boolean): Boolean = debug && hasAction
 
 val PrayerCalculationMethod.displayLabel: String
     get() = name.replace('_', ' ').lowercase().replaceFirstChar(Char::uppercase)

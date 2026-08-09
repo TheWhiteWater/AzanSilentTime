@@ -47,6 +47,7 @@ android {
             if (it.name.contains("Release")) {
                 it.exclude("**/AzanSetupWorkflowTest.class")
                 it.exclude("**/AzanPublicationUiTest.class")
+                it.exclude("**/AzanPublicationAuditRegressionTest.class")
             }
         }
     }

@@ -64,6 +64,8 @@ import nz.co.redice.azansilenttime.ui.AzanSetupValidation
 import nz.co.redice.azansilenttime.ui.AzanSilentTimeTheme
 import nz.co.redice.azansilenttime.ui.AzanTodayScreen
 import nz.co.redice.azansilenttime.ui.AzanTodayUiState
+import nz.co.redice.azansilenttime.ui.shouldReloadConfigurationOnResume
+import nz.co.redice.azansilenttime.ui.withCurrentLocation
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -175,7 +177,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (todayState != null && !setupState.locating) load()
+        if (shouldReloadConfigurationOnResume(todayState != null, setupState.locating)) load()
     }
 
     override fun onDestroy() {
@@ -345,14 +347,10 @@ class MainActivity : ComponentActivity() {
             )
             return
         }
-        setupState = setupState.copy(
-            latitude = location.latitude.toString(),
-            longitude = location.longitude.toString(),
-            zoneId = ZoneId.systemDefault().id,
-            locationMode = LocationMode.CURRENT_DEVICE,
-            locationLabel = "Current device",
-            locating = false,
-            message = "Current location found. Review it, then save.",
+        setupState = setupState.withCurrentLocation(
+            latitude = location.latitude,
+            longitude = location.longitude,
+            zoneId = ZoneId.systemDefault(),
         )
     }
 

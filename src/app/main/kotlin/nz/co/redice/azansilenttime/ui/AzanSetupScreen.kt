@@ -69,6 +69,23 @@ data class AzanSetupUiState(
         get() = AzanSetupInputValidator.validate(latitude, longitude, zoneId)
 }
 
+fun AzanSetupUiState.withCurrentLocation(
+    latitude: Double,
+    longitude: Double,
+    zoneId: ZoneId,
+): AzanSetupUiState = copy(
+    latitude = latitude.toString(),
+    longitude = longitude.toString(),
+    zoneId = zoneId.id,
+    locationMode = LocationMode.CURRENT_DEVICE,
+    locationLabel = "Current device",
+    locating = false,
+    message = "Current location found. Review it, then save.",
+)
+
+fun shouldReloadConfigurationOnResume(configured: Boolean, locating: Boolean): Boolean =
+    configured && !locating
+
 val Prayer.displayName: String
     get() = name.lowercase().replaceFirstChar(Char::uppercase)
 
