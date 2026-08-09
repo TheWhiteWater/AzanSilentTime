@@ -5,6 +5,16 @@
 - [`PROJECT_VISION.md`](../PROJECT_VISION.md)
 - [`PROJECT_BOUNDARY.md`](architecture/PROJECT_BOUNDARY.md)
 
+## Constitution
+
+- [`00_MISSION.md`](constitution/00_MISSION.md)
+- [`01_SYSTEM_CONTEXT.md`](constitution/01_SYSTEM_CONTEXT.md)
+- [`02_ARCHITECTURE.md`](constitution/02_ARCHITECTURE.md)
+- [`03_DATA_MODEL.md`](constitution/03_DATA_MODEL.md)
+- [`04_GLOSSARY.md`](constitution/04_GLOSSARY.md)
+- [`05_NON_GOALS.md`](constitution/05_NON_GOALS.md)
+- [`06_ADR_RULES.md`](constitution/06_ADR_RULES.md)
+
 ## Decisions
 
 - [`ADR-0001`](decisions/ADR-0001-CLEAN-KOTLIN-REBUILD.md) — clean Kotlin rebuild; legacy remains in Git history.
@@ -15,3 +25,4 @@
 - [`MVP_SCOPE.md`](product/MVP_SCOPE.md)
 - [`LEGACY_BEHAVIOR_AUDIT.md`](legacy/LEGACY_BEHAVIOR_AUDIT.md)
 - [`WORK_BREAKDOWN.md`](planning/WORK_BREAKDOWN.md)
+- [`OPEN_QUESTIONS.md`](planning/OPEN_QUESTIONS.md)
