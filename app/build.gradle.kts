@@ -41,7 +41,12 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
-        unitTests.all { it.useJUnitPlatform() }
+        unitTests.all {
+            it.useJUnitPlatform()
+            if (it.name.contains("Release")) {
+                it.exclude("**/AzanSetupWorkflowTest.class")
+            }
+        }
     }
 
     lint {
@@ -60,6 +65,7 @@ android {
         }
         named("test") {
             java.srcDir(rootProject.layout.projectDirectory.dir("tests/app"))
+            manifest.srcFile(rootProject.layout.projectDirectory.file("tests/app/AndroidManifest.xml"))
         }
     }
 }
@@ -111,4 +117,5 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
     testImplementation("org.robolectric:robolectric:4.16.1")
     testImplementation("androidx.compose.ui:ui-test-junit4")
+    testImplementation("androidx.compose.ui:ui-test-manifest")
 }
