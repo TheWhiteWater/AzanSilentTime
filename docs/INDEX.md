@@ -34,6 +34,10 @@
 
 - [`GEONAMES_ATTRIBUTION.md`](legal/GEONAMES_ATTRIBUTION.md) — bundled offline city index, CC BY 4.0.
 
+## Research
+
+- [`COMPETITOR_UI_REVIEW_2026-08-09.md`](research/COMPETITOR_UI_REVIEW_2026-08-09.md) — direct auto-silent and modern prayer-app publication patterns.
+
 ## Product
 
 - [`MVP_SCOPE.md`](product/MVP_SCOPE.md)
