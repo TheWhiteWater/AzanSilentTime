@@ -16,8 +16,9 @@ Those prayer-specific sources/tests are inputs to migrate into this repository; 
 5. Add coordinator: three-day calculation, durable projection, eight-transition horizon replenishment, and effect drain.
 6. Add protected recovery receivers, transition decoder, exact-alarm capability recovery, process-start policy, and owned DND graph.
 7. Add Compose setup/today UI, permission readiness, diagnostics, and accessibility tests.
-8. Run canonical debug/release/build/lint audit.
-9. After advance notice, perform physical coexistence acceptance beside QuietRules.
+8. Replace coordinate-first setup with the accepted offline city/town index, current-device action, and Advanced manual fallback.
+9. Run canonical debug/release/build/lint audit.
+10. After advance notice, perform physical coexistence acceptance beside QuietRules.
 
 ## Exit rule
 

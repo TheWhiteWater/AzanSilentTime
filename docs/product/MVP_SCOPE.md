@@ -2,10 +2,11 @@
 
 ## User setup
 
-The user chooses either:
+The user chooses one of:
 
+- an offline city/town autocomplete result that supplies coordinates and an explicit IANA timezone without a runtime network request;
 - an explicit one-shot foreground location paired with the current device `ZoneId`; or
-- manual latitude/longitude plus an explicit IANA timezone.
+- manual latitude/longitude plus an explicit IANA timezone under `Advanced`.
 
 The user then selects one supported calculation method, Shafi or Hanafi, a common 10/15/20/30/60-minute duration, and any subset of Fajr, Dhuhr, Asr, Maghrib, and Isha.
 
@@ -43,8 +44,9 @@ Required recovery paths are process start, boot, time set, timezone change, pack
 
 ### Setup
 
-- one-shot location action and manual fallback;
-- latitude, longitude, and explicit timezone;
+- primary offline city/town autocomplete with disambiguated suggestions;
+- one-shot location action and Advanced manual fallback;
+- selected coordinates and explicit timezone;
 - calculation method and madhab;
 - common duration;
 - explicit save and recalculation feedback.
@@ -60,7 +62,7 @@ Required recovery paths are process start, boot, time set, timezone change, pack
 
 ## Privacy and permissions
 
-Foreground coarse/fine location is requested only after an explicit action and stopped after one acceptable fix or timeout. No background location, reverse geocoding, automatic timezone inference, network prayer API, analytics, ads, cloud account, or remote configuration is allowed.
+Foreground coarse/fine location is requested only after an explicit action and stopped after one acceptable fix or timeout. City/town autocomplete uses an attributed app-bundled GeoNames snapshot and performs no runtime request. No background location, online or Android geocoding, reverse geocoding, automatic timezone inference, network prayer API, analytics, ads, cloud account, or remote configuration is allowed.
 
 ## Deferred
 

@@ -19,6 +19,7 @@
 
 - [`ADR-0001`](decisions/ADR-0001-CLEAN-KOTLIN-REBUILD.md) — clean Kotlin rebuild; legacy remains in Git history.
 - [`ADR-0002`](decisions/ADR-0002-MODEKIT-ARTIFACT-BOUNDARY.md) — separate repository consuming pinned Maven artifacts.
+- [`ADR-0003`](decisions/ADR-0003-OFFLINE-CITY-INDEX.md) — private offline city/town autocomplete with Advanced coordinate fallback.
 
 ## Testing
 

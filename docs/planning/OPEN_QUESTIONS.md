@@ -5,7 +5,7 @@
 - Repository boundary: standalone Azan repository; Maven artifacts only.
 - Calculator: local Batoul Adhan 1.2.1.
 - Prayers: five daily prayers; no Jumuah special case.
-- Location: one-shot foreground or manual; no background permission.
+- Location: offline city/town index, one-shot foreground, or Advanced manual coordinates; no runtime geocoder or background permission.
 - Timezone: current-device or explicit manual IANA zone.
 - Rule count: exactly five stable prayer rules.
 - Scheduling horizon: eight transitions with delivery-time replenishment.
@@ -15,7 +15,7 @@
 
 - Remote Maven registry and credentials; Maven Local is accepted for development only.
 - Previous Play/distribution identity and signing-key ownership.
-- User-facing location-name lookup; no reverse geocoding in MVP.
+- Reverse geocoding the one-shot current-device result; the accepted offline city/town index does not perform reverse geocoding.
 - Additional OEM acceptance beyond the authorized first device.
 
 None of these deferred questions changes the standalone skeleton or first frozen domain/runtime contracts.
