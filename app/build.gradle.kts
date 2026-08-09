@@ -40,6 +40,7 @@ android {
     }
 
     testOptions {
+        unitTests.isIncludeAndroidResources = true
         unitTests.all { it.useJUnitPlatform() }
     }
 
@@ -56,6 +57,9 @@ android {
             java.srcDir(rootProject.layout.projectDirectory.dir("src/app/main/kotlin"))
             manifest.srcFile(rootProject.layout.projectDirectory.file("src/app/main/AndroidManifest.xml"))
             res.srcDir(rootProject.layout.projectDirectory.dir("src/app/main/res"))
+        }
+        named("test") {
+            java.srcDir(rootProject.layout.projectDirectory.dir("tests/app"))
         }
     }
 }
@@ -99,4 +103,10 @@ dependencies {
 
     testImplementation(kotlin("test"))
     testImplementation("org.junit.jupiter:junit-jupiter:5.12.2")
+    testImplementation("junit:junit:4.13.2")
+    testRuntimeOnly("org.junit.vintage:junit-vintage-engine:5.12.2")
+    testImplementation("androidx.test:core-ktx:1.7.0")
+    testImplementation("androidx.room:room-testing:2.8.4")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
+    testImplementation("org.robolectric:robolectric:4.16.1")
 }
