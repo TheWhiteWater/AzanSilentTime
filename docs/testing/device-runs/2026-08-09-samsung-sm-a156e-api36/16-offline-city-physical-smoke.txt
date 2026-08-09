@@ -1,0 +1,28 @@
+Offline city autocomplete physical smoke
+2026-08-09T09:57:18Z
+
+Dataset:
+source=GeoNames cities5000 CC BY 4.0
+rows=69580
+asset_sha256=4a1f9386f1da1424c981c2cb712e4ef692cf021d0476ceee583bd688cc41d654
+release_apk_bytes=9316188
+compressed_asset_bytes=1584077
+
+Physical flow:
+- Opened Location; coordinates and timezone were hidden under Advanced.
+- Entered Auckland; bundled offline search returned Auckland, New Zealand first plus disambiguated Auckland-area results.
+- Selected Auckland; IME closed, suggestions collapsed, Save location enabled.
+- Saved without a network permission or geocoder; Today displayed Auckland, New Zealand.
+
+Durable configuration after process stop/checkpoint:
+MANUAL|-36.84853|174.76349|Pacific/Auckland|Auckland, New Zealand|2
+active_rules=5
+desired_or_registered=8
+
+Safety:
+id=03118d02678f42b6a8137c99870f8719
+state=STATE_FALSE
+auto_time=1
+timezone=Pacific/Auckland
+internet_permission=0
+apk_sha256=9f1d0f5df6e7c8d3fcbef7be55d61a03a9a9d929e80cd53ff7d3e28b77a3a382
