@@ -20,6 +20,10 @@
 - [`ADR-0001`](decisions/ADR-0001-CLEAN-KOTLIN-REBUILD.md) — clean Kotlin rebuild; legacy remains in Git history.
 - [`ADR-0002`](decisions/ADR-0002-MODEKIT-ARTIFACT-BOUNDARY.md) — separate repository consuming pinned Maven artifacts.
 
+## Testing
+
+- [`STANDALONE_SKELETON_DOMAIN_TEST_CONTRACT.md`](testing/STANDALONE_SKELETON_DOMAIN_TEST_CONTRACT.md)
+
 ## Product
 
 - [`MVP_SCOPE.md`](product/MVP_SCOPE.md)
