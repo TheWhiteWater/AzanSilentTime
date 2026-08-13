@@ -1,0 +1,10 @@
+Device: Samsung SM-A156E
+API: 36
+Package: nz.co.redice.azansilenttime
+Install: preserved app data (-r)
+Interaction: foreground package asserted before every tap/swipe; opened and scrolled Azan Settings only; no values changed or saved
+Mutations: no DND, permissions, timezone, reboot, or prayer-rule changes
+Rotation: temporarily locked portrait for capture, then restored to free
+APK SHA-256: b98c33855ae36adb26d48751541aaedad3e2ead887e0d866b5b4330c7280bc6a
+Settings top SHA-256: fe6acfebd5de47fbf7d0bbf0ff69eeb6f606cd37a03f256c72345386542978cf
+Details SHA-256: b394c46ca3bd12476750d3a8e9114069e2dcbfc53900ba695affeaa8c87a03b0

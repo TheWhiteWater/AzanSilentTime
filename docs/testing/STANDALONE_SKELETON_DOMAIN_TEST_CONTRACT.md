@@ -30,7 +30,7 @@ The rebuilt working tree must:
 The app-owned JVM module preserves the already-reviewed domain semantics under its own package:
 
 - exactly five prayers in order;
-- bounded finite coordinates and supported 10/15/20/30/60-minute durations;
+- bounded finite coordinates and whole-minute silent durations from 5 to 120 minutes;
 - ten exact Batoul Adhan methods, direct Shafi/Hanafi mapping, fixed middle-of-night high-latitude rule;
 - deterministic Auckland, New York DST, and Tromsø fixtures;
 - whole-minute canonicalization and typed missing/order/date failures;

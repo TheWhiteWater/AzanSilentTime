@@ -77,7 +77,7 @@ Google Play states that a paid app may become free, but once an app has been off
 
 **Lifetime Pro**
 
-- automate all five selected prayers;
+- automate all five daily prayers while master automation is running;
 - permanent entitlement;
 - later convenience features can strengthen value without withholding reliability.
 
@@ -193,7 +193,7 @@ A separate frozen TDD wave must define:
 - exact trial start/expiry and post-expiry behavior;
 - purchase, pending, cancelled, restore, and acknowledgement states;
 - cached permanent entitlement and offline/Play-unavailable behavior;
-- upgrade/downgrade reconciliation without leaving DND active or silently corrupting selected prayers;
+- upgrade/downgrade reconciliation without leaving DND active or silently corrupting master automation state;
 - whether early testers are grandfathered;
 - Data Safety/privacy changes;
 - client-only validation risk versus a bounded verification backend.

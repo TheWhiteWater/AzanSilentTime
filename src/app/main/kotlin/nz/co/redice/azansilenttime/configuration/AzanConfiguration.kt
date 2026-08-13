@@ -21,6 +21,8 @@ data class AzanConfigurationDraft(
     val locationNeedsConfirmation: Boolean,
     val method: PrayerCalculationMethod,
     val madhab: PrayerMadhab,
+    val automationEnabled: Boolean = true,
+    val showTravelReminder: Boolean = true,
     val enabledPrayers: Set<Prayer>,
     val silentDuration: Duration,
     val locationLabel: String?,
@@ -29,13 +31,13 @@ data class AzanConfigurationDraft(
         require(locationMode != LocationMode.MANUAL || !locationNeedsConfirmation) {
             "Manual location cannot require current-device confirmation"
         }
-        require(silentDuration in PrayerCalculationInput.SUPPORTED_SILENT_DURATIONS) {
+        require(PrayerCalculationInput.isSupportedSilentDuration(silentDuration)) {
             "Unsupported silent duration"
         }
     }
 
     internal fun normalized(): AzanConfigurationDraft = copy(
-        enabledPrayers = Prayer.entries.filterTo(linkedSetOf()) { it in enabledPrayers },
+        enabledPrayers = Prayer.entries.toCollection(linkedSetOf()),
         locationLabel = locationLabel?.trim()?.takeIf(String::isNotEmpty),
     )
 }
@@ -47,6 +49,8 @@ data class AzanConfiguration(
     val locationNeedsConfirmation: Boolean,
     val method: PrayerCalculationMethod,
     val madhab: PrayerMadhab,
+    val automationEnabled: Boolean = true,
+    val showTravelReminder: Boolean = true,
     val enabledPrayers: Set<Prayer>,
     val silentDuration: Duration,
     val locationLabel: String?,
@@ -69,6 +73,8 @@ data class AzanConfiguration(
         locationNeedsConfirmation = locationNeedsConfirmation,
         method = method,
         madhab = madhab,
+        automationEnabled = automationEnabled,
+        showTravelReminder = showTravelReminder,
         enabledPrayers = enabledPrayers,
         silentDuration = silentDuration,
         locationLabel = locationLabel,
@@ -89,6 +95,8 @@ data class AzanConfiguration(
                 locationNeedsConfirmation = normalized.locationNeedsConfirmation,
                 method = normalized.method,
                 madhab = normalized.madhab,
+                automationEnabled = normalized.automationEnabled,
+                showTravelReminder = normalized.showTravelReminder,
                 enabledPrayers = normalized.enabledPrayers,
                 silentDuration = normalized.silentDuration,
                 locationLabel = normalized.locationLabel,

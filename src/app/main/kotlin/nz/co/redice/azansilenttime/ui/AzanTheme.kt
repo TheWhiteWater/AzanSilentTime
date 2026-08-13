@@ -10,14 +10,16 @@ import androidx.compose.ui.graphics.Color
 private val AzanBlue = Color(0xFF0F4C75)
 private val AzanSky = Color(0xFF3282B8)
 private val AzanNavy = Color(0xFF1B262C)
-private val AzanMist = Color(0xFFF4F7F9)
+private val AzanMist = Color(0xFFF5F1EA)
+private val AzanPaper = Color(0xFFFFFCF7)
+private val AzanPaleBlue = Color(0xFFDCEAF3)
 private val AzanDarkSurface = Color(0xFF17242B)
 private val AzanGold = Color(0xFF8A6418)
 
 private val LightColors = lightColorScheme(
     primary = AzanBlue,
     onPrimary = Color(0xFFF9FCFF),
-    primaryContainer = Color(0xFFD5E9F7),
+    primaryContainer = AzanPaleBlue,
     onPrimaryContainer = Color(0xFF092D44),
     secondary = AzanSky,
     onSecondary = Color(0xFFF9FCFF),
@@ -26,9 +28,9 @@ private val LightColors = lightColorScheme(
     tertiary = AzanGold,
     background = AzanMist,
     onBackground = AzanNavy,
-    surface = Color(0xFFFBFCFD),
+    surface = AzanPaper,
     onSurface = AzanNavy,
-    surfaceVariant = Color(0xFFE3E9ED),
+    surfaceVariant = Color(0xFFE7E3DD),
     onSurfaceVariant = Color(0xFF43515A),
 )
 

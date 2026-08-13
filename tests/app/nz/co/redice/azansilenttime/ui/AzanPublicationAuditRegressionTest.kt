@@ -6,7 +6,8 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.onNodeWithText
 import java.time.Duration
 import java.time.Instant
@@ -37,17 +38,16 @@ class AzanPublicationAuditRegressionTest {
     val compose = createComposeRule()
 
     @Test
-    fun `prayer switches expose prayer-specific accessibility labels`() {
+    fun `today exposes one labelled master automation control`() {
         compose.setContent {
             MaterialTheme {
                 AzanTodayScreen(todayState(), onPrayerToggle = { _, _ -> })
             }
         }
 
-        Prayer.entries.forEach { prayer ->
-            compose.onNodeWithContentDescription("${prayer.displayName} silent window")
-                .assertIsDisplayed()
-        }
+        compose.onNodeWithTag("automation-master")
+            .performScrollTo()
+            .assertIsDisplayed()
     }
 
     @Test
@@ -66,7 +66,12 @@ class AzanPublicationAuditRegressionTest {
             }
         }
 
-        compose.onNodeWithText("Set your location").assertIsDisplayed()
+        compose.onNodeWithText("Set up automatic silence").assertIsDisplayed()
+        compose.onNodeWithText("1 · Choose your location").assertIsDisplayed()
+        compose.onNodeWithText("2 · Choose silent duration").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Azan Silent Time calculates all five daily prayer times and manages the quiet windows automatically.")
+            .performScrollTo()
+            .assertIsDisplayed()
         compose.onNodeWithText("Use current location").assertIsDisplayed()
         compose.onAllNodesWithText("Today").assertCountEquals(0)
         compose.onAllNodesWithText("Settings").assertCountEquals(0)

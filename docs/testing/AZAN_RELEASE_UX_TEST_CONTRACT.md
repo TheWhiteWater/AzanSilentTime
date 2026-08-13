@@ -6,16 +6,15 @@
 
 ## Required behavior
 
-1. Today resolves one primary automation window from app-owned data:
+1. Today resolves one primary prayer window from app-owned data:
    - an actually open Azan runtime session is presented as `Active` only while its matching prayer window still contains `now`;
-   - otherwise the earliest enabled future occurrence is selected across previous/current/next calculated days;
-   - after the current day's Isha, tomorrow's enabled Fajr can be selected;
-   - disabled prayers are never selected;
-   - if all prayers are disabled, the surface truthfully says automation is paused.
+   - otherwise the earliest future occurrence is selected across previous/current/next calculated days;
+   - after the current day's Isha, tomorrow's Fajr is selected;
+   - pausing automation never removes the next calculated prayer from the surface.
 2. The primary surface shows prayer name, start, silent end, and a bounded human-readable countdown for an upcoming window. An active surface says `Alarms only until …`.
-3. Today continues to show the five current civil-day prayer rows. The current active or next current-day row is distinguished; completed rows no longer receive the same emphasis as the primary window.
+3. Today shows a forward-only prayer list after the primary card. Elapsed prayers are absent; the list can cross into the next day and never exposes per-prayer switches.
 4. Readiness is always visible:
-   - when exact alarms and owned-DND access are available and no runtime issue exists, Today shows `Automation ready`;
+   - when exact alarms and owned-DND access are available and no runtime issue exists, Today distinguishes `Automation running` from `Automation paused`;
    - missing exact-alarm and/or DND access exposes direct labelled actions on Today;
    - a runtime issue prevents a ready claim and remains visible.
 5. Prayer times respect Android's system 12/24-hour preference. Formatting remains explicit to the configured IANA timezone and current locale.
@@ -27,7 +26,7 @@
    - package-owned alarms-only DND boundary;
    - calculated-guidance disclaimer;
    - GeoNames attribution.
-7. Existing 320dp scrolling, prayer-specific switch semantics, three-destination navigation, debug-only transition diagnostic, and release behavior remain unchanged.
+7. Today exposes one labelled master pause/resume control and, by default after setup, a travel/recalculate-location reminder. Settings durably hides only this optional reminder. Before any location/configuration is saved, a non-dismissible onboarding continues to require location plus common silent duration. Existing 320dp scrolling, three-destination navigation, debug-only transition diagnostic, and release behavior remain unchanged.
 
 ## State contract
 
@@ -37,7 +36,7 @@
 
 - No Quran, Qibla, tracker, Hijri calendar, Adhan playback, Jumuah, Ramadan, or mosque discovery.
 - No background location, geofencing, online geocoder, network prayer API, notifications, or widget.
-- No global pause schema, per-prayer durations, transition injection in release, or ModeKit behavior change.
+- No per-prayer duration, transition injection in release, or ModeKit behavior change.
 - No ad SDK, billing SDK, subscription, or purchase gating in this TDD wave.
 - No public privacy-policy URL claim until a controlled publication URL exists.
 

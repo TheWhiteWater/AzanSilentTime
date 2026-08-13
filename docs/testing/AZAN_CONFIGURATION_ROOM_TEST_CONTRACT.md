@@ -21,6 +21,7 @@
 - calculation method and madhab;
 - deterministic prayer enable set;
 - supported common silent duration;
+- optional post-setup travel-reminder preference;
 - optional normalized user label;
 - durable revision and timestamps.
 
@@ -47,7 +48,8 @@ For `MANUAL`, system timezone change returns the stored configuration byte-for-b
 
 - Initial app-owned configuration schema is version 1 with exported Room schema.
 - The database factory registers the explicit migration registry.
-- The initial registry is empty because no prior Azan configuration schema exists.
+- Version 2 introduced the durable master automation field.
+- Version 3 adds `showTravelReminder` through explicit migration `2→3` with `true` as the safe legacy default.
 - `fallbackToDestructiveMigration` and destructive migration variants are forbidden.
 - Future version bumps require an explicit migration and frozen migration test before release.
 

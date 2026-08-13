@@ -40,12 +40,16 @@ class PrayerDomainTest {
     }
 
     @Test
-    fun `calculation input accepts only supported silent durations`() {
-        listOf(10L, 15L, 20L, 30L, 60L).forEach { minutes ->
+    fun `calculation input accepts every whole-minute silent duration in the bounded range`() {
+        listOf(5L, 11L, 37L, 60L, 120L).forEach { minutes ->
             calculationInput(duration = Duration.ofMinutes(minutes))
         }
 
-        listOf(Duration.ZERO, Duration.ofMinutes(11), Duration.ofMinutes(61)).forEach { duration ->
+        listOf(
+            Duration.ZERO,
+            Duration.ofMinutes(121),
+            Duration.ofMinutes(15).plusSeconds(1),
+        ).forEach { duration ->
             assertFailsWith<IllegalArgumentException> { calculationInput(duration = duration) }
         }
     }

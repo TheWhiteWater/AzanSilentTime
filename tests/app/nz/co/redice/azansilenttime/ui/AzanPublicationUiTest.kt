@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performScrollTo
 import java.time.Duration
 import java.time.Instant
@@ -38,18 +39,73 @@ class AzanPublicationUiTest {
     val compose = createComposeRule()
 
     @Test
-    fun `today preserves five-prayer legacy home model without technical fingerprint`() {
+    fun `launch splash carries the legacy bell identity`() {
+        compose.setContent { AzanSplashScreen() }
+
+        compose.onNodeWithText("Azan Silent Time").assertIsDisplayed()
+        compose.onNodeWithTag("legacy-splash-logo").assertIsDisplayed()
+    }
+
+    @Test
+    fun `today presents only the forward prayer schedule without technical fingerprint`() {
+        val now = Instant.parse("2026-08-09T00:00:00Z")
         compose.setContent {
             MaterialTheme {
-                AzanTodayScreen(state = todayState(), onPrayerToggle = { _, _ -> })
+                AzanTodayScreen(
+                    state = todayState(),
+                    onPrayerToggle = { _, _ -> },
+                    now = now,
+                    use24Hour = true,
+                )
             }
         }
 
-        Prayer.entries.forEach { prayer ->
-            compose.onNodeWithText(prayer.displayName).performScrollTo().assertIsDisplayed()
+        compose.onAllNodesWithText("Fajr").assertCountEquals(0)
+        compose.onAllNodesWithText("Dhuhr").assertCountEquals(0)
+        compose.onNodeWithText("Next · Asr").assertIsDisplayed()
+        listOf("Maghrib", "Isha").forEach { prayer ->
+            compose.onNodeWithText(prayer).performScrollTo().assertIsDisplayed()
         }
-        compose.onNodeWithText("06:12").assertIsDisplayed()
         compose.onAllNodesWithText("raw-fingerprint").assertCountEquals(0)
+        compose.onAllNodesWithTag("prayer-toggle").assertCountEquals(0)
+    }
+
+    @Test
+    fun `today shows the saved-location travel reminder and opens Location`() {
+        var openedLocation = false
+        compose.setContent {
+            MaterialTheme {
+                AzanTodayScreen(
+                    state = todayState(showTravelReminder = true),
+                    onPrayerToggle = { _, _ -> },
+                    now = Instant.parse("2026-08-09T00:00:00Z"),
+                    use24Hour = true,
+                    onLocationSettings = { openedLocation = true },
+                )
+            }
+        }
+
+        compose.onNodeWithText("Travelling? Save your new location so prayer times can be recalculated.")
+            .assertIsDisplayed()
+        compose.onNodeWithText("Open Location").performClick()
+        assertTrue(openedLocation)
+    }
+
+    @Test
+    fun `today hides the optional travel reminder when disabled`() {
+        compose.setContent {
+            MaterialTheme {
+                AzanTodayScreen(
+                    state = todayState(showTravelReminder = false),
+                    onPrayerToggle = { _, _ -> },
+                    now = Instant.parse("2026-08-09T00:00:00Z"),
+                    use24Hour = true,
+                )
+            }
+        }
+
+        compose.onAllNodesWithTag("location-recalculation-help").assertCountEquals(0)
+        compose.onAllNodesWithText("Open Location").assertCountEquals(0)
     }
 
     @Test
@@ -69,6 +125,8 @@ class AzanPublicationUiTest {
             }
         }
 
+        compose.onNodeWithText("Choose a city or use current location, then tap Save location to recalculate prayer times.")
+            .assertIsDisplayed()
         compose.onNodeWithText("Use current location").performClick()
         assertTrue(requested)
         compose.onNodeWithTag("location-latitude").assertIsDisplayed()
@@ -94,8 +152,8 @@ class AzanPublicationUiTest {
         }
 
         listOf(
-            "Calculation method",
-            "Madhab",
+            "Prayer-time method",
+            "Asr time calculation",
             "Silent duration",
             "Exact alarms",
             "Do Not Disturb",
@@ -103,7 +161,109 @@ class AzanPublicationUiTest {
         ).forEach { label ->
             compose.onNodeWithText(label).performScrollTo().assertIsDisplayed()
         }
+        compose.onAllNodesWithText("Madhab").assertCountEquals(0)
+        compose.onNodeWithText("Match your local mosque or Islamic authority", substring = true)
+            .performScrollTo()
+            .assertIsDisplayed()
+        compose.onNodeWithText("This changes Asr only", substring = true)
+            .performScrollTo()
+            .assertIsDisplayed()
         compose.onAllNodesWithTag("location-latitude").assertCountEquals(0)
+        compose.onNodeWithTag("silent-duration-slider").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("silent-duration-custom").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `settings can disable only the saved-location travel reminder`() {
+        var showTravelReminder = true
+        compose.setContent {
+            MaterialTheme {
+                AzanSettingsScreen(
+                    state = AzanSetupUiState(
+                        latitude = "-36.8485",
+                        longitude = "174.7633",
+                        showTravelReminder = showTravelReminder,
+                    ),
+                    today = todayState(),
+                    onMethodChange = {},
+                    onMadhabChange = {},
+                    onDurationChange = {},
+                    onTravelReminderChange = { showTravelReminder = it },
+                    onExactAlarmSettings = {},
+                    onDndSettings = {},
+                    onSave = {},
+                )
+            }
+        }
+
+        compose.onNodeWithText("Show travel reminder on Today").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("travel-reminder-switch").performClick()
+        assertEquals(false, showTravelReminder)
+        compose.onNodeWithText("First-location setup stays visible until a location is saved.")
+            .performScrollTo()
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun `calculation details use one aligned value column`() {
+        compose.setContent {
+            MaterialTheme {
+                AzanSettingsScreen(
+                    state = AzanSetupUiState(latitude = "-36.8485", longitude = "174.7633"),
+                    today = todayState(),
+                    onMethodChange = {},
+                    onMadhabChange = {},
+                    onDurationChange = {},
+                    onExactAlarmSettings = {},
+                    onDndSettings = {},
+                    onSave = {},
+                )
+            }
+        }
+
+        val tags = listOf("detail-value-latitude", "detail-value-longitude", "detail-value-timezone", "detail-value-method", "detail-value-asr", "detail-value-window")
+        val leftEdges = tags.map { tag ->
+            compose.onNodeWithTag(tag).performScrollTo().fetchSemanticsNode().boundsInRoot.left
+        }
+        assertTrue(leftEdges.distinct().size == 1, "Detail values must share one left edge: $leftEdges")
+    }
+
+    @Test
+    fun `custom duration accepts a non-preset minute value`() {
+        var duration = 15L
+        compose.setContent {
+            MaterialTheme {
+                AzanSettingsScreen(
+                    state = AzanSetupUiState(
+                        latitude = "-36.8485",
+                        longitude = "174.7633",
+                        durationMinutes = duration,
+                    ),
+                    today = todayState(),
+                    onMethodChange = {},
+                    onMadhabChange = {},
+                    onDurationChange = { duration = it },
+                    onExactAlarmSettings = {},
+                    onDndSettings = {},
+                    onSave = {},
+                )
+            }
+        }
+
+        compose.onNodeWithTag("silent-duration-custom")
+            .performScrollTo()
+            .performTextReplacement("37")
+        assertEquals(37L, duration)
+    }
+
+    @Test
+    fun `documented calculation labels and exceptional method warnings are explicit`() {
+        assertEquals("Muslim World League (MWL)", PrayerCalculationMethod.MUSLIM_WORLD_LEAGUE.displayLabel)
+        assertEquals("Islamic Society of North America (ISNA)", PrayerCalculationMethod.NORTH_AMERICA.displayLabel)
+        assertTrue(PrayerCalculationMethod.UMM_AL_QURA.guidance.contains("Ramadan", ignoreCase = true))
+        assertTrue(PrayerCalculationMethod.NORTH_AMERICA.guidance.contains("not recommended", ignoreCase = true))
+        assertEquals("Earlier Asr", PrayerMadhab.SHAFI.displayLabel)
+        assertEquals("Later Asr", PrayerMadhab.HANAFI.displayLabel)
     }
 
     @Test
@@ -125,6 +285,7 @@ class AzanPublicationUiTest {
     private fun todayState(
         exactAlarmReady: Boolean = true,
         dndReady: Boolean = true,
+        showTravelReminder: Boolean = true,
     ): AzanTodayUiState {
         val zone = ZoneId.of("Pacific/Auckland")
         val date = LocalDate.of(2026, 8, 9)
@@ -137,6 +298,7 @@ class AzanPublicationUiTest {
                 locationNeedsConfirmation = false,
                 method = PrayerCalculationMethod.MUSLIM_WORLD_LEAGUE,
                 madhab = PrayerMadhab.SHAFI,
+                showTravelReminder = showTravelReminder,
                 enabledPrayers = Prayer.entries.toSet(),
                 silentDuration = Duration.ofMinutes(15),
                 locationLabel = "Auckland",

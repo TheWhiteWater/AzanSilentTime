@@ -16,7 +16,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -63,6 +62,8 @@ data class AzanSetupUiState(
     val citySearchInProgress: Boolean = false,
     val method: PrayerCalculationMethod = PrayerCalculationMethod.MUSLIM_WORLD_LEAGUE,
     val madhab: PrayerMadhab = PrayerMadhab.SHAFI,
+    val automationEnabled: Boolean = true,
+    val showTravelReminder: Boolean = true,
     val enabledPrayers: Set<Prayer> = Prayer.entries.toSet(),
     val durationMinutes: Long = 15,
     val saving: Boolean = false,
@@ -152,40 +153,24 @@ fun AzanSetupScreen(
             singleLine = true,
         )
         MethodPicker(state.method, onMethodChange)
-        Text("Madhab", style = MaterialTheme.typography.titleMedium)
+        Text("Asr time calculation", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "This changes Asr only. Match the convention used by your local mosque or timetable.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PrayerMadhab.entries.forEach { madhab ->
                 FilterChip(
                     selected = state.madhab == madhab,
                     onClick = { onMadhabChange(madhab) },
-                    label = { Text(madhab.name.lowercase().replaceFirstChar(Char::uppercase)) },
+                    label = { Text(madhab.displayLabel) },
                 )
             }
         }
-        Text("Silent prayers", style = MaterialTheme.typography.titleMedium)
-        Prayer.entries.forEach { prayer ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(prayer.displayName)
-                Switch(
-                    checked = prayer in state.enabledPrayers,
-                    onCheckedChange = { onPrayerToggle(prayer, it) },
-                )
-            }
-        }
-        Text("Duration", style = MaterialTheme.typography.titleMedium)
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf(10L, 15L, 20L, 30L, 60L).forEach { minutes ->
-                FilterChip(
-                    selected = state.durationMinutes == minutes,
-                    onClick = { onDurationChange(minutes) },
-                    label = { Text("$minutes minutes") },
-                )
-            }
-        }
+        Text(
+            "All five daily prayers are silenced automatically.",
+            style = MaterialTheme.typography.bodyLarge,
+        )
         state.message?.let { Text(it) }
         if (state.validation is AzanSetupValidation.Invalid) {
             Text(
@@ -212,7 +197,7 @@ fun MethodPicker(
     var expanded by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (showHeading) {
-            Text("Calculation method", style = MaterialTheme.typography.titleMedium)
+            Text("Prayer-time method", style = MaterialTheme.typography.titleMedium)
         }
         Box {
             OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
@@ -221,7 +206,7 @@ fun MethodPicker(
             DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                 PrayerCalculationMethod.entries.forEach { method ->
                     DropdownMenuItem(
-                        text = { Text(method.name.replace('_', ' ')) },
+                        text = { Text(method.displayLabel) },
                         onClick = { expanded = false; onSelected(method) },
                     )
                 }

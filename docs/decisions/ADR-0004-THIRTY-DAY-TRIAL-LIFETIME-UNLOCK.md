@@ -57,7 +57,7 @@ The application remains useful and transparent:
 - the owned DND rule must never remain active because entitlement expired;
 - the UI clearly shows `Trial ended` and the localized Lifetime Unlock offer.
 
-Expiry is not allowed to delete configuration or individual prayer selections. Purchasing later restores automation from the preserved configuration through normal durable reconciliation.
+Expiry is not allowed to delete configuration or the master automation state. Purchasing later restores automation from the preserved configuration through normal durable reconciliation.
 
 ## Purchase and offline contract
 
@@ -84,7 +84,7 @@ Rules:
 
 The first implementation may use durable local trial state and accept that clearing app data or reinstalling can reset an unpurchased trial. Robust cross-reinstall enforcement requires an account/backend or another privacy-expanding authority and is not to be smuggled into the MVP.
 
-Client-only purchase validation also has piracy risk. Before valuable entitlement enforcement is scaled, evaluate a minimal purchase-verification backend separately. That backend must never receive coordinates, city queries, prayer selections, or DND state.
+Client-only purchase validation also has piracy risk. Before valuable entitlement enforcement is scaled, evaluate a minimal purchase-verification backend separately. That backend must never receive coordinates, city queries, automation state, or DND state.
 
 ## Existing and test users
 

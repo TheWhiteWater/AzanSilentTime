@@ -54,14 +54,18 @@ data class PrayerCalculationInput(
     val silentDuration: Duration,
 ) {
     init {
-        require(silentDuration in SUPPORTED_SILENT_DURATIONS) {
-            "Silent duration must be 10, 15, 20, 30, or 60 minutes"
+        require(isSupportedSilentDuration(silentDuration)) {
+            "Silent duration must be a whole number of minutes from $MIN_SILENT_MINUTES to $MAX_SILENT_MINUTES"
         }
     }
 
     companion object {
-        val SUPPORTED_SILENT_DURATIONS: Set<Duration> =
-            setOf(10L, 15L, 20L, 30L, 60L).mapTo(linkedSetOf(), Duration::ofMinutes)
+        const val MIN_SILENT_MINUTES = 5L
+        const val MAX_SILENT_MINUTES = 120L
+
+        fun isSupportedSilentDuration(duration: Duration): Boolean =
+            duration.seconds % 60L == 0L &&
+                duration.toMinutes() in MIN_SILENT_MINUTES..MAX_SILENT_MINUTES
     }
 }
 

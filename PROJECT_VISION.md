@@ -6,13 +6,13 @@
 
 ## North star
 
-Azan Silent Time is a standalone Android application that calculates five daily prayer times locally and activates only its own alarms-only Do Not Disturb rule for user-selected prayers.
+Azan Silent Time is a standalone Android application that calculates all five daily prayer times locally and automatically activates only its own alarms-only Do Not Disturb rule for every prayer while automation is running.
 
 It is the second real consumer of ModeKit, but it is not a ModeKit submodule. It has its own repository, Gradle build, application identity, product domain, persistence, UI, release lifecycle, and physical acceptance evidence.
 
 ## Product promise
 
-After explicit setup, the application clearly shows which coordinates, timezone, calculation method, madhab, and duration produced each silent window. It remains reliable through process death, reboot, timezone changes, overlap, and exact-alarm capability changes by consuming versioned ModeKit libraries.
+After explicit setup, the application clearly shows the next prayer, upcoming prayers, and which coordinates, timezone, prayer-time method, Asr convention, and duration produced each silent window. It remains reliable through process death, reboot, timezone changes, overlap, and exact-alarm capability changes by consuming versioned ModeKit libraries. Users control one global pause/resume state; individual daily prayers are not separate schedules.
 
 Times are calculated guidance, not a claim of religious authority. The UI must state that local mosque or authority times may differ.
 
@@ -39,7 +39,7 @@ A developer may publish ModeKit to Maven Local for development. Replacing that r
 
 ## First proof
 
-The first accepted vertical slice covers Fajr, Dhuhr, Asr, Maghrib, and Isha; per-prayer enablement; a common 10–60 minute silent duration; local Batoul Adhan calculation; foreground one-shot or manual coordinates; explicit timezone ownership; five stable absolute-window rules; durable recovery; and coexistence with QuietRules and foreign Samsung rules.
+The first accepted vertical slice covers automatic Fajr, Dhuhr, Asr, Maghrib, and Isha windows; one global pause/resume control; a common configurable 5–120 minute silent duration; local Batoul Adhan calculation; foreground one-shot or manual coordinates; explicit timezone ownership; five stable absolute-window rules; durable recovery; and coexistence with QuietRules and foreign Samsung rules.
 
 ## Non-goals
 

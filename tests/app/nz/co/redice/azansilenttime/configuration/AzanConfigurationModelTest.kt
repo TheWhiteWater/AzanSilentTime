@@ -13,14 +13,15 @@ import nz.co.redice.azansilenttime.prayer.PrayerMadhab
 
 class AzanConfigurationModelTest {
     @Test
-    fun `draft validates manual confirmation and supported duration invariants`() {
+    fun `draft validates manual confirmation and bounded whole-minute duration invariants`() {
         draft(locationMode = LocationMode.MANUAL, locationNeedsConfirmation = false)
+        draft(silentDuration = Duration.ofMinutes(37))
 
         assertFailsWith<IllegalArgumentException> {
             draft(locationMode = LocationMode.MANUAL, locationNeedsConfirmation = true)
         }
         assertFailsWith<IllegalArgumentException> {
-            draft(silentDuration = Duration.ofMinutes(11))
+            draft(silentDuration = Duration.ofMinutes(15).plusSeconds(1))
         }
     }
 

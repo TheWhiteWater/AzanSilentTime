@@ -101,6 +101,30 @@ class AzanCoordinatorTest {
     }
 
     @Test
+    fun `legacy partial prayer selection is normalized to all five automatic rules`() = runBlocking {
+        configurationRepository.save(
+            AzanConfigurationDraft(
+                locationMode = LocationMode.CURRENT_DEVICE,
+                coordinates = Coordinates(-36.8485, 174.7633),
+                zoneId = ZoneOffset.UTC,
+                locationNeedsConfirmation = false,
+                method = PrayerCalculationMethod.MUSLIM_WORLD_LEAGUE,
+                madhab = PrayerMadhab.SHAFI,
+                enabledPrayers = setOf(Prayer.FAJR),
+                silentDuration = Duration.ofMinutes(15),
+                locationLabel = "Test location",
+            ),
+            NOW.minusSeconds(60),
+        )
+
+        val result = coordinator(RecordingCalculator(), recordingDrainer())
+            .recover(RuntimeReconcileReason.PROCESS_START)
+
+        assertTrue(result.snapshot.rules.all { it.enabled })
+        assertEquals(Prayer.entries.toSet(), requireNotNull(configurationRepository.get()).enabledPrayers)
+    }
+
+    @Test
     fun `missing configuration fails before calculation runtime mutation or drain`() = runBlocking {
         val calculator = RecordingCalculator()
         val drainer = recordingDrainer()

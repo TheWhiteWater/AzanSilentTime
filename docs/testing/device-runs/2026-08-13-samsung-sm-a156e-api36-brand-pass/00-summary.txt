@@ -1,0 +1,8 @@
+Device: Samsung SM-A156E
+API: 36
+Package: nz.co.redice.azansilenttime
+Install: preserved app data (-r)
+Mutations: no DND, permissions, timezone, reboot, or prayer configuration changes
+Rotation: temporarily locked portrait for capture, then restored to free
+APK SHA-256: 3e9e1b287c95ad04ead775512c0032b446e454a731e9a60fd7bad93f0b52ae08
+Screenshot SHA-256: 9697d1b93812b91f55d7cd7471d743588be1a2f231d415dde42eba325e0ba7b1

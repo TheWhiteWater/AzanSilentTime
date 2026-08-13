@@ -1,6 +1,6 @@
 # Azan Silent Time
 
-Standalone Android application that calculates daily prayer times locally and creates bounded alarms-only DND windows for selected prayers.
+Standalone Android application that calculates all five daily prayer times locally and creates bounded alarms-only DND windows automatically while its master automation is running.
 
 ## Architecture boundary
 

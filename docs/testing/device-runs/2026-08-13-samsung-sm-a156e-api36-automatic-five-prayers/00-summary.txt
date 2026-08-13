@@ -1,0 +1,11 @@
+Device: Samsung SM-A156E
+API: 36
+Package: nz.co.redice.azansilenttime
+Install: preserved app data (-r); Room v1→v2 migrated previously saved configuration
+Expected product migration: legacy per-prayer selection becomes automation enabled for all five daily prayers
+Mutations: no foreign DND rules, global ringer mode, permissions, timezone, or reboot changes
+Rotation: temporarily locked portrait for capture, then restored to free
+APK SHA-256: ba3e0438a9e4f9e8aa3d2182a6f508b8e4ccc8a893df9e0d0c68d54fe9a41608
+Splash SHA-256: 3332edc12ce4e8f2a8d0f44ceeaeeb393a1ed6051b963886d8a0234a5e29e958
+Today SHA-256: 28bd76f496217cb43c8efa85e46845344695b49c9b598a0d214333bd7823ef59
+Duration settings SHA-256: 4091d7aec61b90bd237c4bee8ec853a71489b381f77acdb662b74ece27d31710

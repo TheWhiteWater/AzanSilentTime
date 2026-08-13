@@ -1,0 +1,12 @@
+Device: Samsung SM-A156E
+API: 36
+Package: nz.co.redice.azansilenttime
+Install: preserved app data (-r); existing configured Auckland survived Room 2→3 migration
+Observed: post-setup travel reminder visible by default; Settings travel-reminder control and first-location guarantee visible
+Interaction: opened and scrolled Settings only; did not toggle or save any value
+Not physically exercised: no-location onboarding, because that would require removing current configuration
+Mutations: no DND, permissions, timezone, reboot, ringer, or foreign-rule changes
+Rotation: temporarily locked portrait for capture, then restored to free
+APK SHA-256: 310e3e6efb54ba496e13da9ddaefc735a68b621e8c06803ab6da87adfb5f6ea0
+Today SHA-256: 8e6b90d2a66dd825fb20bfa9abb511805c063bcd14cd87268d36bcba93e825d0
+Settings SHA-256: d7a9c92187fe079b4429a39f0acc3b0f4d6fbad7b58f506cb1455d836a85e44a

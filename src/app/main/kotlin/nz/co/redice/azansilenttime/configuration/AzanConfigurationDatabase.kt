@@ -23,12 +23,28 @@ import nz.co.redice.azansilenttime.prayer.PrayerCalculationMethod
 import nz.co.redice.azansilenttime.prayer.PrayerMadhab
 
 object AzanConfigurationSchema {
-    const val VERSION = 1
+    const val VERSION = 3
     const val DATABASE_NAME = "azan-configuration.db"
 }
 
 object AzanConfigurationMigrations {
-    val ALL: Array<Migration> = emptyArray()
+    val VERSION_1_TO_2 = object : Migration(1, 2) {
+        override fun migrate(database: androidx.sqlite.db.SupportSQLiteDatabase) {
+            database.execSQL(
+                "ALTER TABLE azan_configuration ADD COLUMN automationEnabled INTEGER NOT NULL DEFAULT 1",
+            )
+        }
+    }
+
+    val VERSION_2_TO_3 = object : Migration(2, 3) {
+        override fun migrate(database: androidx.sqlite.db.SupportSQLiteDatabase) {
+            database.execSQL(
+                "ALTER TABLE azan_configuration ADD COLUMN showTravelReminder INTEGER NOT NULL DEFAULT 1",
+            )
+        }
+    }
+
+    val ALL: Array<Migration> = arrayOf(VERSION_1_TO_2, VERSION_2_TO_3)
 }
 
 @Entity(tableName = "azan_configuration")
@@ -41,6 +57,8 @@ internal data class AzanConfigurationEntity(
     val locationNeedsConfirmation: Boolean,
     val calculationMethod: String,
     val madhab: String,
+    val automationEnabled: Boolean,
+    val showTravelReminder: Boolean,
     val enabledPrayers: String,
     val silentDurationMinutes: Long,
     val locationLabel: String?,
@@ -112,7 +130,9 @@ private object AzanConfigurationCodec {
         locationNeedsConfirmation = configuration.locationNeedsConfirmation,
         calculationMethod = configuration.method.name,
         madhab = configuration.madhab.name,
-        enabledPrayers = Prayer.entries.filter { it in configuration.enabledPrayers }.joinToString(",", transform = Prayer::name),
+        automationEnabled = configuration.automationEnabled,
+        showTravelReminder = configuration.showTravelReminder,
+        enabledPrayers = Prayer.entries.joinToString(",", transform = Prayer::name),
         silentDurationMinutes = configuration.silentDuration.toMinutes(),
         locationLabel = configuration.locationLabel,
         revision = configuration.revision,
@@ -156,7 +176,9 @@ private object AzanConfigurationCodec {
                 locationNeedsConfirmation = entity.locationNeedsConfirmation,
                 method = method,
                 madhab = madhab,
-                enabledPrayers = prayers,
+                automationEnabled = entity.automationEnabled,
+                showTravelReminder = entity.showTravelReminder,
+                enabledPrayers = Prayer.entries.toCollection(linkedSetOf()),
                 silentDuration = Duration.ofMinutes(entity.silentDurationMinutes),
                 locationLabel = entity.locationLabel,
                 revision = entity.revision,

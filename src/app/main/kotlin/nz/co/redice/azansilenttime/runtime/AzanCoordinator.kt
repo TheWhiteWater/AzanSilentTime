@@ -16,6 +16,7 @@ import kotlinx.coroutines.sync.withLock
 import nz.co.redice.azansilenttime.configuration.AzanConfiguration
 import nz.co.redice.azansilenttime.configuration.AzanConfigurationRepository
 import nz.co.redice.azansilenttime.prayer.AzanRuleProjector
+import nz.co.redice.azansilenttime.prayer.Prayer
 import nz.co.redice.azansilenttime.prayer.PrayerCalculationInput
 import nz.co.redice.azansilenttime.prayer.PrayerDay
 import nz.co.redice.azansilenttime.prayer.PrayerTimeCalculator
@@ -90,7 +91,7 @@ class AzanCoordinator(
         val rules = projector.project(
             existingRules = existing.rules,
             prayerDays = prayerDays,
-            enabledPrayers = configuration.enabledPrayers,
+            enabledPrayers = if (configuration.automationEnabled) Prayer.entries.toSet() else emptySet(),
             now = now,
         )
         runtimeStore.reconcile(

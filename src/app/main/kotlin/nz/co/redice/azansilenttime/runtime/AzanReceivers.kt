@@ -113,7 +113,7 @@ class AzanTransitionReceiver : BroadcastReceiver() {
             try {
                 RECEIVER_DISPATCHER.run { runtime.deliver(transition) }
             } finally {
-                pending.finish()
+                pending?.finish()
             }
         }
     }
@@ -128,7 +128,7 @@ abstract class BoundedAzanRecoveryReceiver : BroadcastReceiver() {
             try {
                 RECEIVER_DISPATCHER.run { runtime.recover(reason) }
             } finally {
-                pending.finish()
+                pending?.finish()
             }
         }
     }

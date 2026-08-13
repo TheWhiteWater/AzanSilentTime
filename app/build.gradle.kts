@@ -49,6 +49,7 @@ android {
                 it.exclude("**/AzanPublicationUiTest.class")
                 it.exclude("**/AzanPublicationAuditRegressionTest.class")
                 it.exclude("**/AzanOfflineCitySearchTest.class")
+                it.exclude("**/AzanReleaseUxTest.class")
             }
         }
     }

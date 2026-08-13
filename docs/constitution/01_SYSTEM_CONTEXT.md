@@ -2,7 +2,7 @@
 
 ## Actors
 
-- User configures location, timezone, method, madhab, duration, and prayers.
+- User configures location, timezone, prayer-time method, Asr convention, and duration; automation covers all five daily prayers.
 - Azan calculates and persists product intent.
 - Published ModeKit libraries persist automation state and apply exact-alarm/DND effects.
 - Android owns permission, alarm, boot, timezone, and Zen-rule surfaces.

@@ -8,4 +8,5 @@
 - **Owned Zen rule** — the one `AutomaticZenRule` created and controlled by this application package.
 - **Current-device location** — user-confirmed coordinates paired with current device timezone behavior.
 - **Manual location** — explicit coordinates paired with explicit fixed IANA timezone.
-- **Calculation fingerprint** — deterministic provenance of method, madhab, high-latitude rule, location, zone, date, duration, and calculator version.
+- **Asr convention** — the earlier (`SHAFI` in Adhan) or later (`HANAFI` in Adhan) shadow-length rule used only to calculate Asr.
+- **Calculation fingerprint** — deterministic provenance of prayer-time method, Asr convention, high-latitude rule, location, zone, date, duration, and calculator version.

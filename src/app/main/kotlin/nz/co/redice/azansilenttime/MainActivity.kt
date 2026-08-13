@@ -10,27 +10,23 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.CancellationSignal
 import android.provider.Settings
+import android.graphics.Color
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import dev.modekit.core.Transition
@@ -62,6 +58,7 @@ import nz.co.redice.azansilenttime.ui.AzanBottomBar
 import nz.co.redice.azansilenttime.ui.AzanDestination
 import nz.co.redice.azansilenttime.ui.AzanLocationScreen
 import nz.co.redice.azansilenttime.ui.AzanSettingsScreen
+import nz.co.redice.azansilenttime.ui.AzanSplashScreen
 import nz.co.redice.azansilenttime.ui.AzanSetupUiState
 import nz.co.redice.azansilenttime.ui.AzanSetupValidation
 import nz.co.redice.azansilenttime.ui.AzanSilentTimeTheme
@@ -85,6 +82,7 @@ class MainActivity : ComponentActivity() {
     private var setupState by mutableStateOf(AzanSetupUiState())
     private var todayState by mutableStateOf<AzanTodayUiState?>(null)
     private var initialLoadComplete by mutableStateOf(false)
+    private var splashComplete by mutableStateOf(false)
     private var locationCancellation: CancellationSignal? = null
     private var citySearchJob: Job? = null
     private var cityPreloadJob: Job? = null
@@ -108,19 +106,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        applySystemBarAppearance(contentReady = false)
         setContent {
             AzanSilentTimeTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     val today = todayState
-                    if (!initialLoadComplete) {
-                        Column(
-                            modifier = Modifier.fillMaxSize(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                        ) {
-                            CircularProgressIndicator()
-                            Text("Loading prayer times", modifier = Modifier.padding(top = 16.dp))
-                        }
+                    if (!splashComplete || !initialLoadComplete) {
+                        AzanSplashScreen()
                     } else if (today == null) {
                         AzanLocationScreen(
                             state = setupState,
@@ -130,6 +122,9 @@ class MainActivity : ComponentActivity() {
                             onZoneChange = ::setManualZone,
                             onUseCurrentLocation = ::requestCurrentLocation,
                             onSave = { save(setupState) },
+                            onDurationChange = {
+                                setupState = setupState.copy(durationMinutes = it, message = null)
+                            },
                             onCityQueryChange = ::searchCity,
                             onCitySelected = ::selectCity,
                             advancedInitiallyExpanded = false,
@@ -157,6 +152,12 @@ class MainActivity : ComponentActivity() {
                                         AzanDestination.TODAY -> AzanTodayScreen(
                                             state = today,
                                             onPrayerToggle = ::setPrayerEnabled,
+                                            onExactAlarmSettings = ::openExactAlarmSettings,
+                                            onDndSettings = ::openDndSettings,
+                                            onLocationSettings = {
+                                                destinationName = AzanDestination.LOCATION.name
+                                                preloadCityIndex()
+                                            },
                                         )
                                         AzanDestination.LOCATION -> AzanLocationScreen(
                                             state = setupState,
@@ -178,6 +179,9 @@ class MainActivity : ComponentActivity() {
                                             onDurationChange = {
                                                 setupState = setupState.copy(durationMinutes = it, message = null)
                                             },
+                                            onTravelReminderChange = {
+                                                setupState = setupState.copy(showTravelReminder = it, message = null)
+                                            },
                                             onExactAlarmSettings = ::openExactAlarmSettings,
                                             onDndSettings = ::openDndSettings,
                                             onSave = { save(setupState) },
@@ -192,6 +196,27 @@ class MainActivity : ComponentActivity() {
             }
         }
         load()
+        lifecycleScope.launch {
+            delay(1_200L)
+            splashComplete = true
+            showContentIfReady()
+        }
+    }
+
+    private fun showContentIfReady() {
+        if (splashComplete && initialLoadComplete) applySystemBarAppearance(contentReady = true)
+    }
+
+    private fun applySystemBarAppearance(contentReady: Boolean) {
+        val color = if (contentReady) Color.rgb(245, 241, 234) else Color.rgb(53, 105, 146)
+        @Suppress("DEPRECATION")
+        window.statusBarColor = color
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = color
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = contentReady
+            isAppearanceLightNavigationBars = contentReady
+        }
     }
 
     override fun onResume() {
@@ -215,12 +240,14 @@ class MainActivity : ComponentActivity() {
             if (configuration == null) {
                 todayState = null
                 initialLoadComplete = true
+                showContentIfReady()
                 preloadCityIndex()
                 return@launch
             }
             setupState = configuration.toSetupState()
             todayState = buildTodayState(configuration, null)
             initialLoadComplete = true
+            showContentIfReady()
             val result = runCatching { coordinator.recover(RuntimeReconcileReason.PROCESS_START) }
             if (result.isFailure) {
                 todayState = buildTodayState(configuration, result.exceptionOrNull()?.message)
@@ -242,7 +269,9 @@ class MainActivity : ComponentActivity() {
                         locationNeedsConfirmation = false,
                         method = savingState.method,
                         madhab = savingState.madhab,
-                        enabledPrayers = savingState.enabledPrayers,
+                        automationEnabled = savingState.automationEnabled,
+                        showTravelReminder = savingState.showTravelReminder,
+                        enabledPrayers = Prayer.entries.toSet(),
                         silentDuration = Duration.ofMinutes(savingState.durationMinutes),
                         locationLabel = savingState.locationLabel,
                     ),
@@ -263,12 +292,10 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun setPrayerEnabled(prayer: Prayer, enabled: Boolean) {
+        if (setupState.automationEnabled == enabled) return
         val nextState = setupState.copy(
-            enabledPrayers = if (enabled) {
-                setupState.enabledPrayers + prayer
-            } else {
-                setupState.enabledPrayers - prayer
-            },
+            automationEnabled = enabled,
+            enabledPrayers = Prayer.entries.toSet(),
             message = null,
         )
         setupState = nextState
@@ -441,21 +468,34 @@ class MainActivity : ComponentActivity() {
         )
     }
 
-    private fun buildTodayState(configuration: AzanConfiguration, runtimeIssue: String?): AzanTodayUiState {
+    private suspend fun buildTodayState(
+        configuration: AzanConfiguration,
+        runtimeIssue: String?,
+    ): AzanTodayUiState {
         val date = LocalDate.now(configuration.zoneId)
-        val day = calculator.calculate(
-            PrayerCalculationInput(
-                date = date,
-                coordinates = configuration.coordinates,
-                zoneId = configuration.zoneId,
-                method = configuration.method,
-                madhab = configuration.madhab,
-                silentDuration = configuration.silentDuration,
-            ),
-        )
+        val prayerDays = (-1L..1L).map { offset ->
+            calculator.calculate(
+                PrayerCalculationInput(
+                    date = date.plusDays(offset),
+                    coordinates = configuration.coordinates,
+                    zoneId = configuration.zoneId,
+                    method = configuration.method,
+                    madhab = configuration.madhab,
+                    silentDuration = configuration.silentDuration,
+                ),
+            )
+        }
+        val snapshot = runtimeStore.snapshot()
         return AzanTodayUiState(
             configuration = configuration,
-            day = day,
+            day = prayerDays.first { it.date == date },
+            prayerDays = prayerDays,
+            activeRuleIds = snapshot.sessions
+                .asSequence()
+                .filter { it.closedAt == null }
+                .map { it.ruleId.value }
+                .filter { it.startsWith("azan:") }
+                .toSet(),
             exactAlarmReady = alarmPlatform.canScheduleExactAlarms(),
             dndReady = dndPlatform.hasPolicyAccess() && dndPlatform.supportsOwnedRuleStateControl(),
             runtimeIssue = runtimeIssue,
@@ -524,7 +564,9 @@ class MainActivity : ComponentActivity() {
         cityQuery = locationLabel.orEmpty(),
         method = method,
         madhab = madhab,
-        enabledPrayers = enabledPrayers,
+        automationEnabled = automationEnabled,
+        showTravelReminder = showTravelReminder,
+        enabledPrayers = Prayer.entries.toSet(),
         durationMinutes = silentDuration.toMinutes(),
     )
 
